@@ -1,0 +1,25 @@
+[project]
+name = "workout-tracker"
+description = "For tracking workouts"
+version = "0.0.1"
+authors = [{name = "Ben Gosney", email = "bengosney@googlemail.com"}]
+requires-python = ">=3.14"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["icecream",]
+test = ["pytest",]
+
+[build-system]
+build-backend = "setuptools.build_meta"
+requires = ["setuptools", "wheel"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "UP", "C90", "N"]
+
+[tool.setuptools]
+license-files = ["LICENSE"]
