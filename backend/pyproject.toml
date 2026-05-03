@@ -1,25 +1,34 @@
-[project]
-name = "workout-tracker"
-description = "For tracking workouts"
-version = "0.0.1"
-authors = [{name = "Ben Gosney", email = "bengosney@googlemail.com"}]
-requires-python = ">=3.14"
-dependencies = ["django","django-allauth","pyjwt"]
-
-[project.optional-dependencies]
-dev = ["icecream",]
-test = ["pytest",]
-
 [build-system]
 build-backend = "setuptools.build_meta"
-requires = ["setuptools", "wheel"]
+requires = [ "setuptools", "wheel" ]
 
-[tool.ruff]
-line-length = 120
-target-version = "py314"
-
-[tool.ruff.lint]
-select = ["E4", "E7", "E9", "F", "UP", "C90", "N"]
+[project]
+name = "workout-tracker"
+version = "0.0.1"
+description = "For tracking workouts"
+authors = [ { name = "Ben Gosney", email = "bengosney@googlemail.com" } ]
+requires-python = ">=3.14"
+classifiers = [
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.14",
+]
+dependencies = [
+  "django",
+  "django-allauth",
+  "django-mantle",
+  "django-modern-rest[attrs,jwt,msgspec,openapi]",
+]
+optional-dependencies.dev = [
+  "icecream",
+]
+optional-dependencies.test = [
+  "pytest",
+]
 
 [tool.setuptools]
-license-files = ["LICENSE"]
+license-files = [ "LICENSE" ]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 120
+lint.select = [ "C90", "E4", "E7", "E9", "F", "N", "UP" ]
