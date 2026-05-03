@@ -1,0 +1,42 @@
+from django.db import models
+
+
+class Exercise(models.Model):
+    name = models.CharField(max_length=50)
+    last_updated = models.DateTimeField(auto_now=True, editable=False)
+    created = models.DateTimeField(auto_now_add=True, editable=False)
+
+    class Meta:
+        pass
+
+    def __str__(self):
+        return str(self.name)
+
+
+class Workout(models.Model):
+    user = models.ForeignKey("auth.User", on_delete=models.CASCADE)
+
+    created = models.DateTimeField(auto_now_add=True, editable=False)
+    last_updated = models.DateTimeField(auto_now=True, editable=False)
+
+    class Meta:
+        pass
+
+    def __str__(self):
+        return str(self.pk)
+
+
+class WorkoutSet(models.Model):
+    workout = models.ForeignKey("workouts.Workout", on_delete=models.CASCADE)
+    exercise = models.ForeignKey("workouts.Exercise", on_delete=models.CASCADE)
+
+    weight = models.DecimalField(max_digits=10, decimal_places=2)
+    reps = models.IntegerField()
+    last_updated = models.DateTimeField(auto_now=True, editable=False)
+    created = models.DateTimeField(auto_now_add=True, editable=False)
+
+    class Meta:
+        pass
+
+    def __str__(self):
+        return str(self.pk)
