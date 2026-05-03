@@ -11,10 +11,26 @@ repos:
   - id: check-added-large-files
   - id: check-merge-conflict
   - id: detect-private-key
-  - id: file-contents-sorter
-    files: requirements.*\.in
   - id: mixed-line-ending
     args: [--fix, lf]
+- repo: https://github.com/adamchainz/django-upgrade
+  rev: 1.30.0
+  hooks:
+  - id: django-upgrade
+    args: [--target-version, '6.0']
+- repo: https://github.com/MarcoGorelli/absolufy-imports
+  rev: v0.3.1
+  hooks:
+  - id: absolufy-imports
+- repo: https://github.com/adamchainz/djade-pre-commit
+  rev: 1.9.0
+  hooks:
+  - id: djade
+    args: [--target-version, '6.0']
+- repo: https://github.com/rtts/djhtml
+  rev: 3.0.11
+  hooks:
+  - id: djhtml
 - repo: https://github.com/asottile/pyupgrade
   rev: v3.21.2
   hooks:
@@ -29,24 +45,18 @@ repos:
   hooks:
   - id: pycln
     args: [--config=pyproject.toml]
-- repo: https://github.com/psf/black
-  rev: 26.3.1
+- repo: https://github.com/astral-sh/ruff-pre-commit
+  rev: v0.15.12
   hooks:
-  - id: black
-- repo: https://github.com/pycqa/isort
-  rev: 9.0.0a3
-  hooks:
-  - id: isort
-- repo: https://github.com/myint/autoflake
-  rev: v2.3.3
-  hooks:
-  - id: autoflake
-- repo: https://github.com/PyCQA/flake8
-  rev: 7.3.0
-  hooks:
-  - id: flake8
+  - id: ruff
+    args: [--fix]
+  - id: ruff-format
 - repo: https://github.com/macisamuele/language-formatters-pre-commit-hooks
   rev: v2.16.0
   hooks:
   - id: pretty-format-yaml
     args: [--autofix]
+- repo: https://github.com/tox-dev/pyproject-fmt
+  rev: v2.21.1
+  hooks:
+  - id: pyproject-fmt
