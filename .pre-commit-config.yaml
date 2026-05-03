@@ -49,9 +49,9 @@ repos:
   - id: pyproject-fmt
 - repo: local
   hooks:
-  - id: ty
-    name: ty check
-    entry: uvx ty check backend --project backend --python backend/.venv
+  - id: mypy
+    name: mypy check
+    entry: backend/.venv/bin/mypy backend --config-file backend/pyproject.toml
     language: system
     pass_filenames: false
     files: ^backend/.*\.py$
