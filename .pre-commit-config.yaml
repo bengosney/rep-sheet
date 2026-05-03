@@ -44,7 +44,7 @@ repos:
   rev: v2.6.0
   hooks:
   - id: pycln
-    args: [--config=pyproject.toml]
+    args: [--config=backend/pyproject.toml]
 - repo: https://github.com/astral-sh/ruff-pre-commit
   rev: v0.15.12
   hooks:
@@ -60,3 +60,11 @@ repos:
   rev: v2.21.1
   hooks:
   - id: pyproject-fmt
+- repo: local
+  hooks:
+  - id: ty
+    name: ty check
+    entry: uvx ty check backend --project backend --python backend/.venv
+    language: system
+    pass_filenames: false
+    files: ^backend/.*\.py$
