@@ -20,10 +20,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-9e9w%r_pgs(#t7zn569#l9o4n=@fkb%-3=ikm&8--g*3-t=gsr"
+SECRET_KEY: str = "django-insecure-9e9w%r_pgs(#t7zn569#l9o4n=@fkb%-3=ikm&8--g*3-t=gsr"
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG: bool = True
 
 ALLOWED_HOSTS: list[str] = []
 
@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "allauth",
     "allauth.account",
     "allauth.socialaccount",
+    "workouts",
 ]
 
 SITE_ID = 1

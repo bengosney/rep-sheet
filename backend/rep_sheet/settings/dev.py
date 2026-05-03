@@ -1,4 +1,4 @@
-from backend.rep_sheet.settings.base import *  # noqa: F401, F403
+from rep_sheet.settings.base import *  # noqa: F403
 
 DEBUG = True
 
