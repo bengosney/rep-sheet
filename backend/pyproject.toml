@@ -34,7 +34,7 @@ license-files = [ "LICENSE" ]
 target-version = "py314"
 line-length = 120
 exclude = [ "*/migrations/*" ]
-lint.select = [ "C90", "DJ", "E4", "E7", "E9", "F", "I", "N", "RUF", "UP" ]
+lint.select = [ "B", "C90", "DJ", "E4", "E7", "E9", "F", "I", "N", "RUF", "S", "SIM", "T20", "UP" ]
 
 [tool.mypy]
 python_version = "3.14"
