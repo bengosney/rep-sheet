@@ -1,7 +1,35 @@
 from django.db import models
 
 
+class MuscleGroup(models.Model):
+    name = models.CharField(max_length=50)
+    last_updated = models.DateTimeField(auto_now=True, editable=False)
+    created = models.DateTimeField(auto_now_add=True, editable=False)
+
+    class Meta:
+        pass
+
+    def __str__(self):
+        return str(self.name)
+
+
+class Muscle(models.Model):
+    groups = models.ManyToManyField("workouts.MuscleGroup")
+
+    name = models.CharField(max_length=50)
+    last_updated = models.DateTimeField(auto_now=True, editable=False)
+    created = models.DateTimeField(auto_now_add=True, editable=False)
+
+    class Meta:
+        pass
+
+    def __str__(self):
+        return str(self.name)
+
+
 class Exercise(models.Model):
+    muscles = models.ManyToManyField("workouts.Muscle")
+
     name = models.CharField(max_length=50)
     last_updated = models.DateTimeField(auto_now=True, editable=False)
     created = models.DateTimeField(auto_now_add=True, editable=False)
