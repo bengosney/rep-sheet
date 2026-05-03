@@ -1,6 +1,6 @@
 import os
 
-from .base import *  # noqa: F401, F403
+from backend.rep_sheet.settings.base import *  # noqa: F401, F403
 
 DEBUG = False
 
