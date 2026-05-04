@@ -14,7 +14,7 @@ class MuscleGroup(models.Model):
 
 
 class Muscle(models.Model):
-    groups = models.ManyToManyField("workouts.MuscleGroup")
+    groups = models.ManyToManyField("workouts.MuscleGroup", related_name="muscles")
 
     name = models.CharField(max_length=50)
     last_updated = models.DateTimeField(auto_now=True, editable=False)
@@ -28,7 +28,7 @@ class Muscle(models.Model):
 
 
 class Exercise(models.Model):
-    muscles = models.ManyToManyField("workouts.Muscle")
+    muscles = models.ManyToManyField("workouts.Muscle", related_name="exercises")
 
     name = models.CharField(max_length=50)
     last_updated = models.DateTimeField(auto_now=True, editable=False)
@@ -42,7 +42,7 @@ class Exercise(models.Model):
 
 
 class Workout(models.Model):
-    user = models.ForeignKey("auth.User", on_delete=models.CASCADE)
+    user = models.ForeignKey("auth.User", on_delete=models.CASCADE, related_name="workouts")
 
     created = models.DateTimeField(auto_now_add=True, editable=False)
     last_updated = models.DateTimeField(auto_now=True, editable=False)
@@ -55,8 +55,8 @@ class Workout(models.Model):
 
 
 class WorkoutSet(models.Model):
-    workout = models.ForeignKey("workouts.Workout", on_delete=models.CASCADE)
-    exercise = models.ForeignKey("workouts.Exercise", on_delete=models.CASCADE)
+    workout = models.ForeignKey("workouts.Workout", on_delete=models.CASCADE, related_name="sets")
+    exercise = models.ForeignKey("workouts.Exercise", on_delete=models.CASCADE, related_name="workout_sets")
 
     weight = models.DecimalField(max_digits=10, decimal_places=2)
     reps = models.IntegerField()
