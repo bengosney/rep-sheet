@@ -9,7 +9,7 @@ class MuscleGroup(models.Model):
     class Meta:
         pass
 
-    def __str__(self):
+    def __str__(self) -> str:
         return str(self.name)
 
 
@@ -23,7 +23,7 @@ class Muscle(models.Model):
     class Meta:
         pass
 
-    def __str__(self):
+    def __str__(self) -> str:
         return str(self.name)
 
 
@@ -37,7 +37,7 @@ class Exercise(models.Model):
     class Meta:
         pass
 
-    def __str__(self):
+    def __str__(self) -> str:
         return str(self.name)
 
 
@@ -50,7 +50,7 @@ class Workout(models.Model):
     class Meta:
         pass
 
-    def __str__(self):
+    def __str__(self) -> str:
         return str(self.pk)
 
 
@@ -66,5 +66,5 @@ class WorkoutSet(models.Model):
     class Meta:
         pass
 
-    def __str__(self):
+    def __str__(self) -> str:
         return str(self.pk)
