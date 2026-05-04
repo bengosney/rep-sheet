@@ -38,6 +38,7 @@ lint.select = [ "B", "C90", "DJ", "E4", "E7", "E9", "F", "I", "N", "RUF", "S", "
 
 [tool.mypy]
 python_version = "3.14"
+mypy_path = [ "backend" ]
 plugins = [ "mypy_django_plugin.main" ]
 strict = true
 overrides = [ { module = [ "dmr.*" ], ignore_missing_imports = true } ]
