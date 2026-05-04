@@ -2,6 +2,12 @@ import attrs
 
 
 @attrs.define
+class MuscleCreateSchema:
+    name: str
+    groups: list[str]
+
+
+@attrs.define
 class MuscleBaseSchema:
     slug: str
     name: str
