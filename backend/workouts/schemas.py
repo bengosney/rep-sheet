@@ -8,6 +8,12 @@ class MuscleBaseSchema:
 
 
 @attrs.define
+class MuscleGroupBaseSchema:
+    id: int
+    name: str
+
+
+@attrs.define
 class MuscleGroupSchema:
     id: int
     name: str
@@ -18,7 +24,7 @@ class MuscleGroupSchema:
 class MuscleSchema:
     id: int
     name: str
-    groups: list[MuscleGroupSchema]
+    groups: list[MuscleGroupBaseSchema]
 
 
 @attrs.define
