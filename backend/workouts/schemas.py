@@ -3,33 +3,33 @@ import attrs
 
 @attrs.define
 class MuscleBaseSchema:
-    id: int
+    slug: str
     name: str
 
 
 @attrs.define
 class MuscleGroupBaseSchema:
-    id: int
+    slug: str
     name: str
 
 
 @attrs.define
 class MuscleGroupSchema:
-    id: int
+    slug: str
     name: str
     muscles: list[MuscleBaseSchema]
 
 
 @attrs.define
 class MuscleSchema:
-    id: int
     name: str
+    slug: str
     groups: list[MuscleGroupBaseSchema]
 
 
 @attrs.define
 class ExerciseSchema:
-    id: int
+    slug: str
     name: str
     primary_muscles: list[MuscleSchema]
     secondary_muscles: list[MuscleSchema]
@@ -52,3 +52,18 @@ class WorkoutSchema:
 @attrs.define
 class WorkoutPath:
     pk: int
+
+
+@attrs.define
+class ExercisePath:
+    slug: str
+
+
+@attrs.define
+class MusclePath:
+    slug: str
+
+
+@attrs.define
+class MuscleGroupPath:
+    slug: str

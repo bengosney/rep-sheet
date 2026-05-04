@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "dmr",
+    "django_extensions",
     "django.contrib.sites",
     "allauth",
     "allauth.account",

@@ -4,15 +4,28 @@ from dmr.openapi.views import OpenAPIJsonView, RedocView, ScalarView, StoplightV
 from dmr.openapi.views.yaml import OpenAPIYamlView
 from dmr.routing import Router, path
 
-from .views import ExerciseListController, MuscleGroupListController, MuscleListController, WorkoutListController
+from .views import (
+    ExerciseDetailController,
+    ExerciseListController,
+    MuscleDetailController,
+    MuscleGroupDetailController,
+    MuscleGroupListController,
+    MuscleListController,
+    WorkoutDetailController,
+    WorkoutListController,
+)
 
 router = Router(
     "api/",
     [
         path("exercises/", ExerciseListController.as_view(), name="exercises"),
+        path("exercises/<str:slug>/", ExerciseDetailController.as_view(), name="exercise_detail"),
         path("workouts/", WorkoutListController.as_view(), name="workouts"),
+        path("workouts/<int:pk>/", WorkoutDetailController.as_view(), name="workout_detail"),
         path("muscles/", MuscleListController.as_view(), name="muscles"),
+        path("muscles/<str:slug>/", MuscleDetailController.as_view(), name="muscle_detail"),
         path("muscle-groups/", MuscleGroupListController.as_view(), name="muscle_groups"),
+        path("muscle-groups/<str:slug>/", MuscleGroupDetailController.as_view(), name="muscle_group_detail"),
     ],
 )
 

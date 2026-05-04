@@ -1,10 +1,12 @@
 from django.db import models
+from django_extensions.db.fields import AutoSlugField
 
 
 class MuscleGroup(models.Model):
     name = models.CharField(max_length=50)
     last_updated = models.DateTimeField(auto_now=True, editable=False)
     created = models.DateTimeField(auto_now_add=True, editable=False)
+    slug = AutoSlugField(populate_from="name")
 
     class Meta:
         pass
@@ -19,6 +21,7 @@ class Muscle(models.Model):
     name = models.CharField(max_length=50)
     last_updated = models.DateTimeField(auto_now=True, editable=False)
     created = models.DateTimeField(auto_now_add=True, editable=False)
+    slug = AutoSlugField(populate_from="name")
 
     class Meta:
         pass
@@ -34,6 +37,7 @@ class Exercise(models.Model):
     name = models.CharField(max_length=50)
     last_updated = models.DateTimeField(auto_now=True, editable=False)
     created = models.DateTimeField(auto_now_add=True, editable=False)
+    slug = AutoSlugField(populate_from="name")
 
     class Meta:
         pass
