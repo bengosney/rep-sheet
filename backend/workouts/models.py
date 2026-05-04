@@ -28,7 +28,8 @@ class Muscle(models.Model):
 
 
 class Exercise(models.Model):
-    muscles = models.ManyToManyField("workouts.Muscle", related_name="exercises")
+    primary_muscles = models.ManyToManyField("workouts.Muscle", related_name="primary_exercises")
+    secondary_muscles = models.ManyToManyField("workouts.Muscle", related_name="secondary_exercises", blank=True)
 
     name = models.CharField(max_length=50)
     last_updated = models.DateTimeField(auto_now=True, editable=False)

@@ -25,6 +25,7 @@ class WorkoutSetInline(admin.TabularInline[WorkoutSet, Workout]):
 class ExerciseAdmin(admin.ModelAdmin[Exercise]):
     list_display = ("name", "created", "last_updated")
     search_fields = ("name",)
+    filter_horizontal = ("primary_muscles", "secondary_muscles")
 
 
 @admin.register(Workout)

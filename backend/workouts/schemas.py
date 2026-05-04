@@ -31,7 +31,8 @@ class MuscleSchema:
 class ExerciseSchema:
     id: int
     name: str
-    muscles: list[MuscleSchema]
+    primary_muscles: list[MuscleSchema]
+    secondary_muscles: list[MuscleSchema]
 
 
 @attrs.define
