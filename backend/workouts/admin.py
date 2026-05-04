@@ -1,6 +1,19 @@
 from django.contrib import admin
 
-from .models import Exercise, Workout, WorkoutSet
+from .models import Exercise, Muscle, MuscleGroup, Workout, WorkoutSet
+
+
+@admin.register(MuscleGroup)
+class MuscleGroupAdmin(admin.ModelAdmin[MuscleGroup]):
+    list_display = ("name", "created", "last_updated")
+    search_fields = ("name",)
+
+
+@admin.register(Muscle)
+class MuscleAdmin(admin.ModelAdmin[Muscle]):
+    list_display = ("name", "created", "last_updated")
+    search_fields = ("name",)
+    filter_horizontal = ("groups",)
 
 
 class WorkoutSetInline(admin.TabularInline[WorkoutSet, Workout]):
