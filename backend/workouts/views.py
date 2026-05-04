@@ -3,8 +3,20 @@ from dmr import Controller
 from dmr.plugins.msgspec import MsgspecSerializer
 from mantle import Query
 
-from .models import Exercise, Workout
-from .schemas import ExerciseSchema, WorkoutSchema
+from .models import Exercise, Muscle, MuscleGroup, Workout
+from .schemas import ExerciseSchema, MuscleGroupSchema, MuscleSchema, WorkoutSchema
+
+
+class MuscleListController(Controller[MsgspecSerializer]):
+    def get(self) -> list[MuscleSchema]:
+        muscles = Query(Muscle.objects.all(), MuscleSchema)
+        return muscles.all()
+
+
+class MuscleGroupListController(Controller[MsgspecSerializer]):
+    def get(self) -> list[MuscleGroupSchema]:
+        muscle_groups = Query(MuscleGroup.objects.all(), MuscleGroupSchema)
+        return muscle_groups.all()
 
 
 class ExerciseListController(Controller[MsgspecSerializer]):

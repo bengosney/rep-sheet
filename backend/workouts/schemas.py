@@ -2,9 +2,16 @@ import attrs
 
 
 @attrs.define
+class MuscleBaseSchema:
+    id: int
+    name: str
+
+
+@attrs.define
 class MuscleGroupSchema:
     id: int
     name: str
+    muscles: list[MuscleBaseSchema]
 
 
 @attrs.define
