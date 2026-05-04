@@ -1,4 +1,8 @@
+import django_stubs_ext
+
 from rep_sheet.settings.base import *  # noqa: F403
+
+django_stubs_ext.monkeypatch()
 
 DEBUG = True
 
