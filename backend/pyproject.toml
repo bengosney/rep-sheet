@@ -20,6 +20,7 @@ dependencies = [
   "django-modern-rest[attrs,jwt,msgspec,openapi]",
 ]
 optional-dependencies.dev = [
+  "django-schematic",
   "django-stubs[compatible-mypy]",
   "icecream",
   "mypy",

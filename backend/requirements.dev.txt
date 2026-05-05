@@ -178,6 +178,7 @@ django==6.0.4 \
     #   django-mantle
     #   django-modern-rest
     #   django-readers
+    #   django-schematic
     #   django-stubs
     #   django-stubs-ext
 django-allauth==65.16.1 \
@@ -228,6 +229,10 @@ django-readers==2.5.1 \
     --hash=sha256:af0d043403458cf66c0313f9b594b24e87a8781057510de1c95f54b1051268d9 \
     --hash=sha256:b00529c73842b4af69d3e44f6c362dc4ce8122cbda9b85034216a1236c26a56a
     # via django-mantle
+django-schematic==1.3.13 \
+    --hash=sha256:146aa5a1193294155e1315b97e601e3197058d7bcb922d1c8e2a76618c5244e3 \
+    --hash=sha256:4cdf6a79664a4f6b71ae5bd447ca30039651db9f2b78f8beb97631cd5484c202
+    # via workout-tracker (backend/pyproject.toml)
 django-stubs==6.0.3 \
     --hash=sha256:5fee22bcbbad59a78c727a820b6f4e68ff442ca76a922b7002e57c25dd7cb390 \
     --hash=sha256:ee895f403c373608eeb50822f0733f9d9ec5ab12731d4ab58956053bb95fdd9e
