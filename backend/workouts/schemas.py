@@ -4,7 +4,7 @@ import attrs
 @attrs.define
 class MuscleCreateSchema:
     name: str
-    groups: list[str]
+    groups: list[int]
 
 
 @attrs.define
