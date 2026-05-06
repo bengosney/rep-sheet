@@ -32,13 +32,13 @@ class MuscleListController(Controller[MsgspecSerializer]):
             if len(groups) != len(parsed_body.groups):
                 raise Http404
             muscle.groups.set(groups)
-            return MuscleSchema(name=muscle.name, slug=muscle.slug, groups=[])
+            return MuscleSchema(name=muscle.name, id=muscle.pk, groups=[])
 
 
 class MuscleDetailController(Controller[MsgspecSerializer]):
     def get(self, parsed_path: Path[MusclePath]) -> MuscleSchema:
         try:
-            return Query(Muscle.objects.filter(slug=parsed_path.slug), MuscleSchema).get()
+            return Query(Muscle.objects.filter(pk=parsed_path.id), MuscleSchema).get()
         except ObjectDoesNotExist as e:
             raise Http404 from e
 
@@ -52,7 +52,7 @@ class MuscleGroupListController(Controller[MsgspecSerializer]):
 class MuscleGroupDetailController(Controller[MsgspecSerializer]):
     def get(self, parsed_path: Path[MuscleGroupPath]) -> MuscleGroupSchema:
         try:
-            return Query(MuscleGroup.objects.filter(slug=parsed_path.slug), MuscleGroupSchema).get()
+            return Query(MuscleGroup.objects.filter(pk=parsed_path.id), MuscleGroupSchema).get()
         except ObjectDoesNotExist as e:
             raise Http404 from e
 
@@ -66,7 +66,7 @@ class ExerciseListController(Controller[MsgspecSerializer]):
 class ExerciseDetailController(Controller[MsgspecSerializer]):
     def get(self, parsed_path: Path[ExercisePath]) -> ExerciseSchema:
         try:
-            return Query(Exercise.objects.filter(slug=parsed_path.slug), ExerciseSchema).get()
+            return Query(Exercise.objects.filter(pk=parsed_path.id), ExerciseSchema).get()
         except ObjectDoesNotExist as e:
             raise Http404 from e
 
@@ -84,6 +84,6 @@ class WorkoutDetailController(Controller[MsgspecSerializer]):
         if not self.request.user.is_authenticated:
             raise PermissionDenied
         try:
-            return Query(Workout.objects.filter(pk=parsed_path.pk, user=self.request.user), WorkoutSchema).get()
+            return Query(Workout.objects.filter(pk=parsed_path.id, user=self.request.user), WorkoutSchema).get()
         except ObjectDoesNotExist as e:
             raise Http404 from e

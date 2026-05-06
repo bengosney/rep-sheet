@@ -9,19 +9,19 @@ class MuscleCreateSchema:
 
 @attrs.define
 class MuscleBaseSchema:
-    slug: str
+    id: int
     name: str
 
 
 @attrs.define
 class MuscleGroupBaseSchema:
-    slug: str
+    id: int
     name: str
 
 
 @attrs.define
 class MuscleGroupSchema:
-    slug: str
+    id: int
     name: str
     muscles: list[MuscleBaseSchema]
 
@@ -29,13 +29,13 @@ class MuscleGroupSchema:
 @attrs.define
 class MuscleSchema:
     name: str
-    slug: str
+    id: int
     groups: list[MuscleGroupBaseSchema]
 
 
 @attrs.define
 class ExerciseSchema:
-    slug: str
+    id: int
     name: str
     primary_muscles: list[MuscleSchema]
     secondary_muscles: list[MuscleSchema]
@@ -57,19 +57,19 @@ class WorkoutSchema:
 
 @attrs.define
 class WorkoutPath:
-    pk: int
+    id: int
 
 
 @attrs.define
 class ExercisePath:
-    slug: str
+    id: int
 
 
 @attrs.define
 class MusclePath:
-    slug: str
+    id: int
 
 
 @attrs.define
 class MuscleGroupPath:
-    slug: str
+    id: int

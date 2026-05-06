@@ -19,13 +19,13 @@ router = Router(
     "api/",
     [
         path("exercises/", ExerciseListController.as_view(), name="exercises"),
-        path("exercises/<str:slug>/", ExerciseDetailController.as_view(), name="exercise_detail"),
+        path("exercises/<int:id>/", ExerciseDetailController.as_view(), name="exercise_detail"),
         path("workouts/", WorkoutListController.as_view(), name="workouts"),
-        path("workouts/<int:pk>/", WorkoutDetailController.as_view(), name="workout_detail"),
+        path("workouts/<int:id>/", WorkoutDetailController.as_view(), name="workout_detail"),
         path("muscles/", MuscleListController.as_view(), name="muscles"),
-        path("muscles/<str:slug>/", MuscleDetailController.as_view(), name="muscle_detail"),
+        path("muscles/<int:id>/", MuscleDetailController.as_view(), name="muscle_detail"),
         path("muscle-groups/", MuscleGroupListController.as_view(), name="muscle_groups"),
-        path("muscle-groups/<str:slug>/", MuscleGroupDetailController.as_view(), name="muscle_group_detail"),
+        path("muscle-groups/<int:id>/", MuscleGroupDetailController.as_view(), name="muscle_group_detail"),
     ],
 )
 
