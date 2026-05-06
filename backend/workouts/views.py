@@ -2,7 +2,7 @@ from django.core.exceptions import ObjectDoesNotExist, PermissionDenied
 from django.http import Http404
 from dmr import Body, Controller, Path
 from dmr.plugins.msgspec import MsgspecSerializer
-from mantle import Query, create
+from mantle import Query, create, update
 
 from .models import Exercise, Muscle, MuscleGroup, Workout
 from .schemas import (
@@ -35,6 +35,14 @@ class MuscleDetailController(Controller[MsgspecSerializer]):
             return Query(Muscle.objects.filter(pk=parsed_path.id), MuscleSchema).get()
         except ObjectDoesNotExist as e:
             raise Http404 from e
+
+    def put(self, parsed_path: Path[MusclePath], parsed_body: Body[MuscleCreateSchema]) -> MuscleSchema:
+        try:
+            muscle = Muscle.objects.get(pk=parsed_path.id)
+        except ObjectDoesNotExist as e:
+            raise Http404 from e
+        muscle = update(muscle, parsed_body)
+        return convert(muscle, MuscleSchema)
 
 
 class MuscleGroupListController(Controller[MsgspecSerializer]):
