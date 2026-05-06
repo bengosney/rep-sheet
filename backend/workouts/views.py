@@ -8,11 +8,14 @@ from .models import Exercise, Muscle, MuscleGroup, Workout
 from .schemas import (
     ExercisePath,
     ExerciseSchema,
+    ExerciseWriteSchema,
     MuscleGroupPath,
     MuscleGroupSchema,
+    MuscleGroupWriteSchema,
     MusclePath,
     MuscleSchema,
     MuscleWriteSchema,
+    WorkoutCreateSchema,
     WorkoutPath,
     WorkoutSchema,
 )
@@ -53,6 +56,10 @@ class MuscleGroupListController(Controller[MsgspecSerializer]):
     def get(self) -> list[MuscleGroupSchema]:
         return Query(MuscleGroup.objects.all(), MuscleGroupSchema).all()
 
+    def post(self, parsed_body: Body[MuscleGroupWriteSchema]) -> MuscleGroupSchema:
+        muscle_group = create(MuscleGroup, parsed_body)
+        return convert(muscle_group, MuscleGroupSchema)
+
 
 class MuscleGroupDetailController(Controller[MsgspecSerializer]):
     def get(self, parsed_path: Path[MuscleGroupPath]) -> MuscleGroupSchema:
@@ -60,6 +67,14 @@ class MuscleGroupDetailController(Controller[MsgspecSerializer]):
             return Query(MuscleGroup.objects.filter(pk=parsed_path.id), MuscleGroupSchema).get()
         except ObjectDoesNotExist as e:
             raise Http404 from e
+
+    def put(self, parsed_path: Path[MuscleGroupPath], parsed_body: Body[MuscleGroupWriteSchema]) -> MuscleGroupSchema:
+        try:
+            muscle_group = MuscleGroup.objects.get(pk=parsed_path.id)
+        except ObjectDoesNotExist as e:
+            raise Http404 from e
+        muscle_group = update(muscle_group, parsed_body)
+        return convert(muscle_group, MuscleGroupSchema)
 
 
 # Exercise controllers
@@ -69,6 +84,10 @@ class ExerciseListController(Controller[MsgspecSerializer]):
     def get(self) -> list[ExerciseSchema]:
         return Query(Exercise.objects.all(), ExerciseSchema).all()
 
+    def post(self, parsed_body: Body[ExerciseWriteSchema]) -> ExerciseSchema:
+        exercise = create(Exercise, parsed_body)
+        return convert(exercise, ExerciseSchema)
+
 
 class ExerciseDetailController(Controller[MsgspecSerializer]):
     def get(self, parsed_path: Path[ExercisePath]) -> ExerciseSchema:
@@ -76,6 +95,14 @@ class ExerciseDetailController(Controller[MsgspecSerializer]):
             return Query(Exercise.objects.filter(pk=parsed_path.id), ExerciseSchema).get()
         except ObjectDoesNotExist as e:
             raise Http404 from e
+
+    def put(self, parsed_path: Path[ExercisePath], parsed_body: Body[ExerciseWriteSchema]) -> ExerciseSchema:
+        try:
+            exercise = Exercise.objects.get(pk=parsed_path.id)
+        except ObjectDoesNotExist as e:
+            raise Http404 from e
+        exercise = update(exercise, parsed_body)
+        return convert(exercise, ExerciseSchema)
 
 
 # Workout controllers
@@ -86,6 +113,12 @@ class WorkoutListController(Controller[MsgspecSerializer]):
         if not self.request.user.is_authenticated:
             raise PermissionDenied
         return Query(Workout.objects.filter(user=self.request.user), WorkoutSchema).all()
+
+    def post(self) -> WorkoutSchema:
+        if not self.request.user.is_authenticated:
+            raise PermissionDenied
+        workout = create(Workout, WorkoutCreateSchema(user=self.request.user.pk))
+        return convert(workout, WorkoutSchema)
 
 
 class WorkoutDetailController(Controller[MsgspecSerializer]):

@@ -35,6 +35,11 @@ class MuscleGroupBaseSchema:
 
 
 @attrs.define
+class MuscleGroupWriteSchema:
+    name: str
+
+
+@attrs.define
 class MuscleGroupSchema:
     id: int
     name: str
@@ -57,6 +62,13 @@ class ExercisePath:
 
 
 @attrs.define
+class ExerciseWriteSchema:
+    name: str
+    primary_muscles: list[int]
+    secondary_muscles: list[int]
+
+
+@attrs.define
 class ExerciseSchema:
     id: int
     name: str
@@ -70,6 +82,11 @@ class ExerciseSchema:
 @attrs.define
 class WorkoutPath:
     id: int
+
+
+@attrs.define
+class WorkoutCreateSchema:
+    user: int
 
 
 @attrs.define
