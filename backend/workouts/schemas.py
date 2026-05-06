@@ -90,6 +90,32 @@ class WorkoutCreateSchema:
 
 
 @attrs.define
+class WorkoutSetPath:
+    workout_id: int
+
+
+@attrs.define
+class WorkoutSetDetailPath:
+    workout_id: int
+    id: int
+
+
+@attrs.define
+class WorkoutSetWriteSchema:
+    exercise: int
+    reps: int
+    weight: float
+
+
+@attrs.define
+class WorkoutSetCreateSchema:
+    workout: int
+    exercise: int
+    reps: int
+    weight: float
+
+
+@attrs.define
 class WorkoutSetSchema:
     id: int
     exercise: ExerciseSchema

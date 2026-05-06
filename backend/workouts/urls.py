@@ -13,6 +13,8 @@ from .views import (
     MuscleListController,
     WorkoutDetailController,
     WorkoutListController,
+    WorkoutSetDetailController,
+    WorkoutSetListController,
 )
 
 router = Router(
@@ -22,6 +24,10 @@ router = Router(
         path("exercises/<int:id>/", ExerciseDetailController.as_view(), name="exercise_detail"),
         path("workouts/", WorkoutListController.as_view(), name="workouts"),
         path("workouts/<int:id>/", WorkoutDetailController.as_view(), name="workout_detail"),
+        path("workouts/<int:workout_id>/sets/", WorkoutSetListController.as_view(), name="workout_sets"),
+        path(
+            "workouts/<int:workout_id>/sets/<int:id>/", WorkoutSetDetailController.as_view(), name="workout_set_detail"
+        ),
         path("muscles/", MuscleListController.as_view(), name="muscles"),
         path("muscles/<int:id>/", MuscleDetailController.as_view(), name="muscle_detail"),
         path("muscle-groups/", MuscleGroupListController.as_view(), name="muscle_groups"),

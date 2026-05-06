@@ -4,7 +4,7 @@ from dmr import Body, Controller, Path
 from dmr.plugins.msgspec import MsgspecSerializer
 from mantle import Query, create, update
 
-from .models import Exercise, Muscle, MuscleGroup, Workout
+from .models import Exercise, Muscle, MuscleGroup, Workout, WorkoutSet
 from .schemas import (
     ExercisePath,
     ExerciseSchema,
@@ -18,6 +18,11 @@ from .schemas import (
     WorkoutCreateSchema,
     WorkoutPath,
     WorkoutSchema,
+    WorkoutSetCreateSchema,
+    WorkoutSetDetailPath,
+    WorkoutSetPath,
+    WorkoutSetSchema,
+    WorkoutSetWriteSchema,
 )
 from .utils import convert
 
@@ -129,3 +134,62 @@ class WorkoutDetailController(Controller[MsgspecSerializer]):
             return Query(Workout.objects.filter(pk=parsed_path.id, user=self.request.user), WorkoutSchema).get()
         except ObjectDoesNotExist as e:
             raise Http404 from e
+
+
+# Workout set controllers
+
+
+class WorkoutSetListController(Controller[MsgspecSerializer]):
+    def get(self, parsed_path: Path[WorkoutSetPath]) -> list[WorkoutSetSchema]:
+        if not self.request.user.is_authenticated:
+            raise PermissionDenied
+        return Query(
+            WorkoutSet.objects.filter(workout_id=parsed_path.workout_id, workout__user=self.request.user),
+            WorkoutSetSchema,
+        ).all()
+
+    def post(self, parsed_path: Path[WorkoutSetPath], parsed_body: Body[WorkoutSetWriteSchema]) -> WorkoutSetSchema:
+        if not self.request.user.is_authenticated:
+            raise PermissionDenied
+
+        workout_set = create(
+            WorkoutSet,
+            WorkoutSetCreateSchema(
+                workout=parsed_path.workout_id,
+                exercise=parsed_body.exercise,
+                reps=parsed_body.reps,
+                weight=parsed_body.weight,
+            ),
+        )
+        return convert(workout_set, WorkoutSetSchema)
+
+
+class WorkoutSetDetailController(Controller[MsgspecSerializer]):
+    def get(self, parsed_path: Path[WorkoutSetDetailPath]) -> WorkoutSetSchema:
+        if not self.request.user.is_authenticated:
+            raise PermissionDenied
+
+        return Query(
+            WorkoutSet.objects.filter(
+                pk=parsed_path.id,
+                workout_id=parsed_path.workout_id,
+                workout__user=self.request.user,
+            ),
+            WorkoutSetSchema,
+        ).get()
+
+    def put(
+        self, parsed_path: Path[WorkoutSetDetailPath], parsed_body: Body[WorkoutSetWriteSchema]
+    ) -> WorkoutSetSchema:
+        if not self.request.user.is_authenticated:
+            raise PermissionDenied
+        try:
+            workout_set = WorkoutSet.objects.get(
+                pk=parsed_path.id,
+                workout_id=parsed_path.workout_id,
+                workout__user=self.request.user,
+            )
+        except ObjectDoesNotExist as e:
+            raise Http404 from e
+        workout_set = update(workout_set, parsed_body)
+        return convert(workout_set, WorkoutSetSchema)
