@@ -4,7 +4,7 @@ from dmr.openapi.views import OpenAPIJsonView, RedocView, ScalarView, StoplightV
 from dmr.openapi.views.yaml import OpenAPIYamlView
 from dmr.routing import Router, path
 
-from .auth import ObtainTokensController, RefreshTokenController
+from .auth import ObtainTokensController, RefreshTokenController, RegisterController
 from .views import (
     ExerciseDetailController,
     ExerciseListController,
@@ -33,6 +33,7 @@ router = Router(
         path("muscles/<int:id>/", MuscleDetailController.as_view(), name="muscle_detail"),
         path("muscle-groups/", MuscleGroupListController.as_view(), name="muscle_groups"),
         path("muscle-groups/<int:id>/", MuscleGroupDetailController.as_view(), name="muscle_group_detail"),
+        path("auth/register/", RegisterController.as_view(), name="register"),
         path("auth/token/", ObtainTokensController.as_view(), name="obtain_tokens"),
         path("auth/token/refresh/", RefreshTokenController.as_view(), name="refresh_token"),
     ],

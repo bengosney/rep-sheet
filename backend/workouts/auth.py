@@ -1,6 +1,12 @@
 import datetime as dt
-from typing import override
+from typing import TypedDict, override
 
+import attrs
+from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from dmr import Body, Controller, modify
+from dmr.exceptions import ValidationError as DMRValidationError
 from dmr.plugins.msgspec import MsgspecSerializer
 from dmr.security.jwt.views import (
     ObtainTokensPayload,
@@ -10,17 +16,55 @@ from dmr.security.jwt.views import (
     RefreshTokenSyncController,
 )
 
+User = get_user_model()
+
+
+class EmailAuthPayload(TypedDict):
+    email: str
+    password: str
+
+
+@attrs.define
+class RegisterPayload:
+    email: str
+    password: str
+
+
+@attrs.define
+class RegisterResponse:
+    id: int
+    email: str
+
+
+class RegisterController(Controller[MsgspecSerializer]):
+    @modify(auth=None)
+    def post(self, parsed_body: Body[RegisterPayload]) -> RegisterResponse:
+        if User.objects.filter(email=parsed_body.email).exists():
+            raise DMRValidationError([{"msg": "Email already taken", "loc": ["email"]}])
+
+        try:
+            validate_password(parsed_body.password)
+        except ValidationError as e:
+            raise DMRValidationError([{"msg": msg, "loc": ["password"]} for msg in e.messages]) from e
+
+        user = User.objects.create_user(
+            username=parsed_body.email,
+            email=parsed_body.email,
+            password=parsed_body.password,
+        )
+        return RegisterResponse(id=user.pk, email=user.email)
+
 
 class ObtainTokensController(
     ObtainTokensSyncController[
         MsgspecSerializer,
-        ObtainTokensPayload,
+        EmailAuthPayload,
         ObtainTokensResponse,
     ],
 ):
     @override
-    def convert_auth_payload(self, payload: ObtainTokensPayload) -> ObtainTokensPayload:
-        return payload
+    def convert_auth_payload(self, payload: EmailAuthPayload) -> ObtainTokensPayload:
+        return {"username": payload["email"], "password": payload["password"]}
 
     @override
     def make_api_response(self) -> ObtainTokensResponse:
