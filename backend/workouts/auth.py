@@ -37,8 +37,11 @@ class RegisterResponse:
 
 
 class RegisterController(Controller[MsgspecSerializer]):
+    """Registration"""
+
     @modify(auth=None)
     def post(self, parsed_body: Body[RegisterPayload]) -> RegisterResponse:
+        """Register a new account with an email and password."""
         if User.objects.filter(email=parsed_body.email).exists():
             raise DMRValidationError([{"msg": "Email already taken", "loc": ["email"]}])
 
@@ -62,6 +65,8 @@ class ObtainTokensController(
         ObtainTokensResponse,
     ],
 ):
+    """Authentication"""
+
     @override
     def convert_auth_payload(self, payload: EmailAuthPayload) -> ObtainTokensPayload:
         return {"username": payload["email"], "password": payload["password"]}
@@ -88,6 +93,8 @@ class RefreshTokenController(
         ObtainTokensResponse,
     ],
 ):
+    """Token Refresh"""
+
     @override
     def convert_refresh_payload(self, payload: RefreshTokenPayload) -> str:
         return payload["refresh_token"]
