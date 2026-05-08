@@ -10,6 +10,7 @@ asgiref==3.11.1 \
     # via
     #   django
     #   django-allauth
+    #   django-cors-headers
 asttokens==3.0.1 \
     --hash=sha256:15a3ebc0f43c2d0a50eeafea25e19046c68398e487b9f1f5b517f7c0f40f976a \
     --hash=sha256:71a4ee5de0bde6a31d64f6b13f2293ac190344478f081c3d1bccfcf5eacb0cb7
@@ -174,6 +175,7 @@ django==6.0.4 \
     # via
     #   workout-tracker (backend/pyproject.toml)
     #   django-allauth
+    #   django-cors-headers
     #   django-extensions
     #   django-mantle
     #   django-modern-rest
@@ -184,6 +186,10 @@ django==6.0.4 \
 django-allauth==65.16.1 \
     --hash=sha256:4425ac3088541c4c54983e16e08f6e3eb9f438dc1b1009534fa51c8bb739ed31 \
     --hash=sha256:e49df24056bf37c44e56aaad1e51f78994b7d175bc3476d65e8f8f58390a8ce8
+    # via workout-tracker (backend/pyproject.toml)
+django-cors-headers==4.9.0 \
+    --hash=sha256:15c7f20727f90044dcee2216a9fd7303741a864865f0c3657e28b7056f61b449 \
+    --hash=sha256:fe5d7cb59fdc2c8c646ce84b727ac2bca8912a247e6e68e1fb507372178e59e8
     # via workout-tracker (backend/pyproject.toml)
 django-extensions==4.1 \
     --hash=sha256:0699a7af28f2523bf8db309a80278519362cd4b6e1fd0a8cd4bf063e1e023336 \
