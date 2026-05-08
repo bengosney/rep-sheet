@@ -5,51 +5,62 @@ import { Link, useNavigate } from "react-router-dom";
 export function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
+    setLoading(true);
     try {
-      await login(username, password);
+      await login(email, password);
       navigate("/");
     } catch {
-      setError("Invalid username or password");
+      setError("Invalid email or password.");
+    } finally {
+      setLoading(false);
     }
   }
 
   return (
     <div className="auth-page">
-      <h1>Log In</h1>
-      <form onSubmit={handleSubmit}>
-        <label>
-          Username
+      <div className="auth-brand">REP SHEET</div>
+      <form className="auth-form" onSubmit={handleSubmit}>
+        <h2>Sign In</h2>
+        {error && <p className="form-error">{error}</p>}
+        <div className="form-field">
+          <label className="form-label" htmlFor="email">Email</label>
           <input
-            type="text"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            id="email"
+            className="form-input"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             required
-            autoComplete="username"
+            autoComplete="email"
           />
-        </label>
-        <label>
-          Password
+        </div>
+        <div className="form-field">
+          <label className="form-label" htmlFor="password">Password</label>
           <input
+            id="password"
+            className="form-input"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
             autoComplete="current-password"
           />
-        </label>
-        {error && <p className="error">{error}</p>}
-        <button type="submit">Log In</button>
+        </div>
+        <button className="form-submit" type="submit" disabled={loading}>
+          {loading ? "SIGNING IN..." : "SIGN IN"}
+        </button>
+        <p className="auth-switch">
+          No account? <Link to="/register">Register</Link>
+        </p>
       </form>
-      <p>
-        Don&apos;t have an account? <Link to="/register">Register</Link>
-      </p>
     </div>
   );
 }

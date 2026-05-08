@@ -3,14 +3,15 @@ import { AuthProvider, useAuth } from "@/auth/AuthContext";
 import { Layout } from "@/components/Layout";
 import { LoginPage } from "@/auth/pages/LoginPage";
 import { RegisterPage } from "@/auth/pages/RegisterPage";
-import { WorkoutListPage } from "@/workouts/pages/WorkoutListPage";
-import { WorkoutDetailPage } from "@/workouts/pages/WorkoutDetailPage";
-import { NewWorkoutPage } from "@/workouts/pages/NewWorkoutPage";
+import { DashboardPage } from "@/pages/DashboardPage";
+import { HistoryPage } from "@/pages/HistoryPage";
+import { ActiveWorkoutPage } from "@/workouts/pages/ActiveWorkoutPage";
+import { ExercisesPage } from "@/pages/ExercisesPage";
 import type { ReactNode } from "react";
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
-  if (loading) return <p>Loading...</p>;
+  if (loading) return null;
   if (!user) return <Navigate to="/login" replace />;
   return children;
 }
@@ -20,34 +21,43 @@ export function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
           <Route element={<Layout />}>
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
             <Route
               path="/"
               element={
                 <RequireAuth>
-                  <WorkoutListPage />
+                  <DashboardPage />
                 </RequireAuth>
               }
             />
             <Route
-              path="/workouts/new"
+              path="/history"
               element={
                 <RequireAuth>
-                  <NewWorkoutPage />
+                  <HistoryPage />
                 </RequireAuth>
               }
             />
             <Route
-              path="/workouts/:id"
+              path="/exercises"
               element={
                 <RequireAuth>
-                  <WorkoutDetailPage />
+                  <ExercisesPage />
                 </RequireAuth>
               }
             />
           </Route>
+          {/* Active workout has its own full-screen layout */}
+          <Route
+            path="/workout/:id"
+            element={
+              <RequireAuth>
+                <ActiveWorkoutPage />
+              </RequireAuth>
+            }
+          />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

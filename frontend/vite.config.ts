@@ -10,11 +10,11 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico"],
       manifest: {
-        name: "Workout Tracker",
-        short_name: "Workouts",
+        name: "Rep Sheet",
+        short_name: "Rep Sheet",
         description: "Track your workouts offline and sync across devices",
-        theme_color: "#1a1a2e",
-        background_color: "#1a1a2e",
+        theme_color: "#131313",
+        background_color: "#131313",
         display: "standalone",
         icons: [
           {

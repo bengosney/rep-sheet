@@ -1,4 +1,4 @@
-import { useEffect, useCallback, useState } from "react";
+import { useEffect, useCallback, useState, useRef } from "react";
 import { useOnline } from "./useOnline";
 import { sync } from "@/db/sync";
 
@@ -8,9 +8,11 @@ export function useSync() {
   const [lastSynced, setLastSynced] = useState<string | null>(
     localStorage.getItem("lastSyncedAt"),
   );
+  const syncingRef = useRef(false);
 
   const triggerSync = useCallback(async () => {
-    if (!online || syncing) return;
+    if (!online || syncingRef.current) return;
+    syncingRef.current = true;
     setSyncing(true);
     try {
       await sync();
@@ -18,9 +20,10 @@ export function useSync() {
     } catch (err) {
       console.error("Sync failed:", err);
     } finally {
+      syncingRef.current = false;
       setSyncing(false);
     }
-  }, [online, syncing]);
+  }, [online]);
 
   useEffect(() => {
     if (!online) return;

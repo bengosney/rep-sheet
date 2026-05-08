@@ -1,60 +1,45 @@
 import Dexie, { type EntityTable } from "dexie";
 
 export interface Exercise {
-  id: string;
+  id: number;           // API integer ID (authoritative)
   name: string;
-  muscleGroup: string;
-  createdAt: string;
+  primaryMuscles: string[];
+  secondaryMuscles: string[];
   updatedAt: string;
-  deletedAt: string | null;
 }
 
 export interface Workout {
-  id: string;
-  name: string;
-  date: string;
-  notes: string;
+  id: string;           // local UUID
+  remoteId: number | null;  // API integer ID after sync
+  name: string;         // local-only label
+  startedAt: string;    // ISO timestamp
   completedAt: string | null;
-  createdAt: string;
-  updatedAt: string;
+  syncStatus: "synced" | "pending";
   deletedAt: string | null;
 }
 
 export interface WorkoutSet {
-  id: string;
-  workoutId: string;
-  exerciseId: string;
+  id: string;           // local UUID
+  remoteId: number | null;  // API integer ID after sync
+  workoutId: string;    // local workout UUID
+  exerciseId: number;   // API exercise integer ID
+  reps: number;
+  weight: number;
   order: number;
-  reps: number | null;
-  weight: number | null;
-  durationSeconds: number | null;
-  notes: string;
-  createdAt: string;
-  updatedAt: string;
+  syncStatus: "synced" | "pending";
   deletedAt: string | null;
 }
 
-export interface SyncQueueEntry {
-  id?: number;
-  table: string;
-  recordId: string;
-  action: "create" | "update" | "delete";
-  payload: string;
-  createdAt: string;
-}
-
-const db = new Dexie("WorkoutTracker") as Dexie & {
+const db = new Dexie("RepSheet") as Dexie & {
   exercises: EntityTable<Exercise, "id">;
   workouts: EntityTable<Workout, "id">;
   workoutSets: EntityTable<WorkoutSet, "id">;
-  syncQueue: EntityTable<SyncQueueEntry, "id">;
 };
 
 db.version(1).stores({
-  exercises: "id, name, muscleGroup, updatedAt",
-  workouts: "id, date, updatedAt",
-  workoutSets: "id, workoutId, exerciseId, updatedAt",
-  syncQueue: "++id, table, recordId, createdAt",
+  exercises: "id, name, updatedAt",
+  workouts: "id, remoteId, startedAt, syncStatus",
+  workoutSets: "id, remoteId, workoutId, exerciseId, syncStatus",
 });
 
 export { db };

@@ -1,4 +1,6 @@
-const BASE_URL = "";
+import config from "@/config";
+
+const BASE_URL = config.apiBaseUrl;
 
 function getAuthHeaders(): Record<string, string> {
   const token = localStorage.getItem("accessToken");
@@ -13,7 +15,7 @@ async function refreshToken(): Promise<boolean> {
   const response = await fetch(`${BASE_URL}/api/auth/token/refresh/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ refresh }),
+    body: JSON.stringify({ refresh_token: refresh }),
   });
 
   if (!response.ok) {
@@ -23,7 +25,8 @@ async function refreshToken(): Promise<boolean> {
   }
 
   const data = await response.json();
-  localStorage.setItem("accessToken", data.access);
+  localStorage.setItem("accessToken", data.access_token);
+  localStorage.setItem("refreshToken", data.refresh_token);
   return true;
 }
 
