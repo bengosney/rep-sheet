@@ -86,7 +86,7 @@ class WorkoutPath:
 
 @attrs.define
 class WorkoutCreateSchema:
-    user: int
+    user_id: int
 
 
 @attrs.define
@@ -102,15 +102,15 @@ class WorkoutSetDetailPath:
 
 @attrs.define
 class WorkoutSetWriteSchema:
-    exercise: int
+    exercise_id: int
     reps: int
     weight: float
 
 
 @attrs.define
 class WorkoutSetCreateSchema:
-    workout: int
-    exercise: int
+    workout_id: int
+    exercise_id: int
     reps: int
     weight: float
 

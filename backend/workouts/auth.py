@@ -65,6 +65,7 @@ class ObtainTokensController(
         ObtainTokensResponse,
     ],
 ):
+    auth = None
     """Authentication"""
 
     @override
@@ -93,6 +94,7 @@ class RefreshTokenController(
         ObtainTokensResponse,
     ],
 ):
+    auth = None
     """Token Refresh"""
 
     @override

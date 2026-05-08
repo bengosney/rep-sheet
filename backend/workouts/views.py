@@ -1,10 +1,11 @@
-from typing import Any, TypeVar
+from typing import TypeVar
 
 from django.contrib.auth.models import User
 from django.core.exceptions import ObjectDoesNotExist, PermissionDenied
-from django.http import Http404, HttpResponseBase
+from django.http import Http404
 from dmr import Body, Controller, Path
 from dmr.plugins.msgspec import MsgspecSerializer
+from dmr.security.jwt.auth import JWTSyncAuth
 from dmr.serializer import BaseSerializer
 from mantle import Query, create, update
 
@@ -34,20 +35,13 @@ _SerializerT = TypeVar("_SerializerT", bound=BaseSerializer)
 
 
 class LoginRequiredController(Controller[_SerializerT]):
+    auth = [JWTSyncAuth()]  # noqa: RUF012
+
     @property
     def user(self) -> User:
-        if not isinstance(self.user, User):
+        if not isinstance(self.request.user, User):
             raise PermissionDenied
-        return self.user
-
-    def dispatch(
-        self,
-        *args: Any,
-        **kwargs: Any,
-    ) -> HttpResponseBase:
-        if not self.request.user.is_authenticated:
-            raise PermissionDenied
-        return super().dispatch(*args, **kwargs)
+        return self.request.user
 
 
 class MuscleListController(LoginRequiredController[MsgspecSerializer]):
@@ -158,7 +152,7 @@ class WorkoutListController(LoginRequiredController[MsgspecSerializer]):
 
     def post(self) -> WorkoutSchema:
         """Start a new workout."""
-        workout = create(Workout, WorkoutCreateSchema(user=self.user.pk))
+        workout = create(Workout, WorkoutCreateSchema(user_id=self.user.pk))
         return convert(workout, WorkoutSchema)
 
 
@@ -188,8 +182,8 @@ class WorkoutSetListController(LoginRequiredController[MsgspecSerializer]):
         workout_set = create(
             WorkoutSet,
             WorkoutSetCreateSchema(
-                workout=parsed_path.workout_id,
-                exercise=parsed_body.exercise,
+                workout_id=parsed_path.workout_id,
+                exercise_id=parsed_body.exercise_id,
                 reps=parsed_body.reps,
                 weight=parsed_body.weight,
             ),
