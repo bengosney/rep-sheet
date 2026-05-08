@@ -1,7 +1,11 @@
+from typing import Any, TypeVar
+
+from django.contrib.auth.models import User
 from django.core.exceptions import ObjectDoesNotExist, PermissionDenied
-from django.http import Http404
+from django.http import Http404, HttpResponseBase
 from dmr import Body, Controller, Path
 from dmr.plugins.msgspec import MsgspecSerializer
+from dmr.serializer import BaseSerializer
 from mantle import Query, create, update
 
 from .models import Exercise, Muscle, MuscleGroup, Workout, WorkoutSet
@@ -26,10 +30,27 @@ from .schemas import (
 )
 from .utils import convert
 
-# Muscle controllers
+_SerializerT = TypeVar("_SerializerT", bound=BaseSerializer)
 
 
-class MuscleListController(Controller[MsgspecSerializer]):
+class LoginRequiredController(Controller[_SerializerT]):
+    @property
+    def user(self) -> User:
+        if not isinstance(self.user, User):
+            raise PermissionDenied
+        return self.user
+
+    def dispatch(
+        self,
+        *args: Any,
+        **kwargs: Any,
+    ) -> HttpResponseBase:
+        if not self.request.user.is_authenticated:
+            raise PermissionDenied
+        return super().dispatch(*args, **kwargs)
+
+
+class MuscleListController(LoginRequiredController[MsgspecSerializer]):
     """Muscles"""
 
     def get(self) -> list[MuscleSchema]:
@@ -42,7 +63,7 @@ class MuscleListController(Controller[MsgspecSerializer]):
         return convert(muscle, MuscleSchema)
 
 
-class MuscleDetailController(Controller[MsgspecSerializer]):
+class MuscleDetailController(LoginRequiredController[MsgspecSerializer]):
     """Muscle Details"""
 
     def get(self, parsed_path: Path[MusclePath]) -> MuscleSchema:
@@ -62,10 +83,7 @@ class MuscleDetailController(Controller[MsgspecSerializer]):
         return convert(muscle, MuscleSchema)
 
 
-# Muscle group controllers
-
-
-class MuscleGroupListController(Controller[MsgspecSerializer]):
+class MuscleGroupListController(LoginRequiredController[MsgspecSerializer]):
     """Muscle Groups"""
 
     def get(self) -> list[MuscleGroupSchema]:
@@ -78,7 +96,7 @@ class MuscleGroupListController(Controller[MsgspecSerializer]):
         return convert(muscle_group, MuscleGroupSchema)
 
 
-class MuscleGroupDetailController(Controller[MsgspecSerializer]):
+class MuscleGroupDetailController(LoginRequiredController[MsgspecSerializer]):
     """Muscle Group Details"""
 
     def get(self, parsed_path: Path[MuscleGroupPath]) -> MuscleGroupSchema:
@@ -98,10 +116,7 @@ class MuscleGroupDetailController(Controller[MsgspecSerializer]):
         return convert(muscle_group, MuscleGroupSchema)
 
 
-# Exercise controllers
-
-
-class ExerciseListController(Controller[MsgspecSerializer]):
+class ExerciseListController(LoginRequiredController[MsgspecSerializer]):
     """Exercises"""
 
     def get(self) -> list[ExerciseSchema]:
@@ -114,7 +129,7 @@ class ExerciseListController(Controller[MsgspecSerializer]):
         return convert(exercise, ExerciseSchema)
 
 
-class ExerciseDetailController(Controller[MsgspecSerializer]):
+class ExerciseDetailController(LoginRequiredController[MsgspecSerializer]):
     """Exercise Details"""
 
     def get(self, parsed_path: Path[ExercisePath]) -> ExerciseSchema:
@@ -134,59 +149,42 @@ class ExerciseDetailController(Controller[MsgspecSerializer]):
         return convert(exercise, ExerciseSchema)
 
 
-# Workout controllers
-
-
-class WorkoutListController(Controller[MsgspecSerializer]):
-    """Workouts. Requires authentication."""
+class WorkoutListController(LoginRequiredController[MsgspecSerializer]):
+    """Workouts"""
 
     def get(self) -> list[WorkoutSchema]:
         """List all workouts for the current user, including their sets."""
-        if not self.request.user.is_authenticated:
-            raise PermissionDenied
-        return Query(Workout.objects.filter(user=self.request.user), WorkoutSchema).all()
+        return Query(Workout.objects.filter(user=self.user), WorkoutSchema).all()
 
     def post(self) -> WorkoutSchema:
         """Start a new workout."""
-        if not self.request.user.is_authenticated:
-            raise PermissionDenied
-        workout = create(Workout, WorkoutCreateSchema(user=self.request.user.pk))
+        workout = create(Workout, WorkoutCreateSchema(user=self.user.pk))
         return convert(workout, WorkoutSchema)
 
 
-class WorkoutDetailController(Controller[MsgspecSerializer]):
-    """Workout Details. Requires authentication."""
+class WorkoutDetailController(LoginRequiredController[MsgspecSerializer]):
+    """Workout Details"""
 
     def get(self, parsed_path: Path[WorkoutPath]) -> WorkoutSchema:
         """Get a workout by ID, including all its sets."""
-        if not self.request.user.is_authenticated:
-            raise PermissionDenied
         try:
-            return Query(Workout.objects.filter(pk=parsed_path.id, user=self.request.user), WorkoutSchema).get()
+            return Query(Workout.objects.filter(pk=parsed_path.id, user=self.user), WorkoutSchema).get()
         except ObjectDoesNotExist as e:
             raise Http404 from e
 
 
-# Workout set controllers
-
-
-class WorkoutSetListController(Controller[MsgspecSerializer]):
-    """Workout Sets. Requires authentication."""
+class WorkoutSetListController(LoginRequiredController[MsgspecSerializer]):
+    """Workout Sets"""
 
     def get(self, parsed_path: Path[WorkoutSetPath]) -> list[WorkoutSetSchema]:
         """List all sets in a workout."""
-        if not self.request.user.is_authenticated:
-            raise PermissionDenied
         return Query(
-            WorkoutSet.objects.filter(workout_id=parsed_path.workout_id, workout__user=self.request.user),
+            WorkoutSet.objects.filter(workout_id=parsed_path.workout_id, workout__user=self.user),
             WorkoutSetSchema,
         ).all()
 
     def post(self, parsed_path: Path[WorkoutSetPath], parsed_body: Body[WorkoutSetWriteSchema]) -> WorkoutSetSchema:
         """Add a set to a workout with an exercise, reps, and weight."""
-        if not self.request.user.is_authenticated:
-            raise PermissionDenied
-
         workout_set = create(
             WorkoutSet,
             WorkoutSetCreateSchema(
@@ -199,19 +197,16 @@ class WorkoutSetListController(Controller[MsgspecSerializer]):
         return convert(workout_set, WorkoutSetSchema)
 
 
-class WorkoutSetDetailController(Controller[MsgspecSerializer]):
-    """Workout Set Details. Requires authentication."""
+class WorkoutSetDetailController(LoginRequiredController[MsgspecSerializer]):
+    """Workout Set Details"""
 
     def get(self, parsed_path: Path[WorkoutSetDetailPath]) -> WorkoutSetSchema:
         """Get a single set from a workout."""
-        if not self.request.user.is_authenticated:
-            raise PermissionDenied
-
         return Query(
             WorkoutSet.objects.filter(
                 pk=parsed_path.id,
                 workout_id=parsed_path.workout_id,
-                workout__user=self.request.user,
+                workout__user=self.user,
             ),
             WorkoutSetSchema,
         ).get()
@@ -220,13 +215,11 @@ class WorkoutSetDetailController(Controller[MsgspecSerializer]):
         self, parsed_path: Path[WorkoutSetDetailPath], parsed_body: Body[WorkoutSetWriteSchema]
     ) -> WorkoutSetSchema:
         """Update a set's exercise, reps, or weight."""
-        if not self.request.user.is_authenticated:
-            raise PermissionDenied
         try:
             workout_set = WorkoutSet.objects.get(
                 pk=parsed_path.id,
                 workout_id=parsed_path.workout_id,
-                workout__user=self.request.user,
+                workout__user=self.user,
             )
         except ObjectDoesNotExist as e:
             raise Http404 from e
