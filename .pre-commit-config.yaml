@@ -47,6 +47,25 @@ repos:
   rev: v2.21.1
   hooks:
   - id: pyproject-fmt
+- repo: https://github.com/pre-commit/mirrors-eslint
+  rev: v9.27.0
+  hooks:
+  - id: eslint
+    files: ^frontend/src/.*\.[jt]sx?$
+    types: [file]
+    additional_dependencies:
+    - eslint@9.27.0
+    - '@eslint/js@9.27.0'
+    - typescript-eslint@8.33.0
+    - eslint-plugin-react-hooks@5.2.0
+    args: [--config, frontend/eslint.config.js, --fix]
+- repo: https://github.com/pre-commit/mirrors-prettier
+  rev: v4.0.0-alpha.8
+  hooks:
+  - id: prettier
+    files: ^frontend/.*\.(ts|tsx|css|json)$
+    additional_dependencies:
+    - prettier@3.5.3
 - repo: local
   hooks:
   - id: mypy
