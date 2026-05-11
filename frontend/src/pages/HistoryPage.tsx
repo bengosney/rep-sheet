@@ -6,7 +6,9 @@ import { CalendarIcon } from "@/components/Icon";
 import { EmptyState } from "@/components/EmptyState";
 
 function getMonthKey(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", { month: "long", year: "numeric" }).toUpperCase();
+  return new Date(iso)
+    .toLocaleDateString("en-US", { month: "long", year: "numeric" })
+    .toUpperCase();
 }
 
 function getCardDate(iso: string): string {
@@ -31,7 +33,9 @@ export function HistoryPage() {
       .sortBy("startedAt"),
   );
 
-  const allSets = useLiveQuery(() => db.workoutSets.filter((s) => !s.deletedAt).toArray());
+  const allSets = useLiveQuery(() =>
+    db.workoutSets.filter((s) => !s.deletedAt).toArray(),
+  );
 
   if (!workouts || !allSets) return null;
 
@@ -62,7 +66,11 @@ export function HistoryPage() {
             {monthWorkouts.map((w) => {
               const sets = getWorkoutSets(w.id);
               const vol = calcVolume(sets);
-              const duration = formatDuration(w.startedAt, w.completedAt, "In progress");
+              const duration = formatDuration(
+                w.startedAt,
+                w.completedAt,
+                "In progress",
+              );
               return (
                 <div
                   key={w.id}
@@ -72,14 +80,19 @@ export function HistoryPage() {
                   <div className="workout-card-header">
                     <div>
                       <div className="workout-card-name">
-                        {w.name || new Date(w.startedAt).toLocaleDateString("en-US", { weekday: "long" })}
+                        {w.name ||
+                          new Date(w.startedAt).toLocaleDateString("en-US", {
+                            weekday: "long",
+                          })}
                       </div>
                       <div className="workout-card-date">
                         <CalendarIcon />
                         {getCardDate(w.startedAt)}
                       </div>
                     </div>
-                    <span className="workout-card-op">{getOpCode(w.startedAt)}</span>
+                    <span className="workout-card-op">
+                      {getOpCode(w.startedAt)}
+                    </span>
                   </div>
                   <div className="workout-stats">
                     <div className="workout-stat">
@@ -90,7 +103,9 @@ export function HistoryPage() {
                     </div>
                     <div className="workout-stat">
                       <div className="workout-stat-label">TIME</div>
-                      <div className="workout-stat-value neutral">{duration}</div>
+                      <div className="workout-stat-value neutral">
+                        {duration}
+                      </div>
                     </div>
                   </div>
                 </div>

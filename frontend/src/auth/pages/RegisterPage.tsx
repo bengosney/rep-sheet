@@ -36,9 +36,33 @@ export function RegisterPage() {
       <form className="auth-form" onSubmit={handleSubmit}>
         <h2>Create Account</h2>
         {error && <p className="form-error">{error}</p>}
-        <FormField id="email" label="Email" type="email" value={email} onChange={setEmail} required autoComplete="email" />
-        <FormField id="password" label="Password" type="password" value={password} onChange={setPassword} required autoComplete="new-password" />
-        <FormField id="confirm" label="Confirm Password" type="password" value={confirmPassword} onChange={setConfirmPassword} required autoComplete="new-password" />
+        <FormField
+          id="email"
+          label="Email"
+          type="email"
+          value={email}
+          onChange={setEmail}
+          required
+          autoComplete="email"
+        />
+        <FormField
+          id="password"
+          label="Password"
+          type="password"
+          value={password}
+          onChange={setPassword}
+          required
+          autoComplete="new-password"
+        />
+        <FormField
+          id="confirm"
+          label="Confirm Password"
+          type="password"
+          value={confirmPassword}
+          onChange={setConfirmPassword}
+          required
+          autoComplete="new-password"
+        />
         <button className="form-submit" type="submit" disabled={loading}>
           {loading ? "CREATING..." : "CREATE ACCOUNT"}
         </button>

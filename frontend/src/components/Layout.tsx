@@ -12,16 +12,32 @@ export function Layout() {
   return (
     <div className="app-shell">
       <header className="app-topbar">
-        <button className="app-topbar-brand" style={{ background: "none", border: "none", cursor: "pointer" }} onClick={() => navigate("/")}>
+        <button
+          className="app-topbar-brand"
+          style={{ background: "none", border: "none", cursor: "pointer" }}
+          onClick={() => navigate("/")}
+        >
           REP SHEET
         </button>
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
           {!online && (
-            <span style={{ fontSize: "10px", fontWeight: 700, letterSpacing: "1px", color: "var(--warn)", textTransform: "uppercase" }}>
+            <span
+              style={{
+                fontSize: "10px",
+                fontWeight: 700,
+                letterSpacing: "1px",
+                color: "var(--warn)",
+                textTransform: "uppercase",
+              }}
+            >
               OFFLINE
             </span>
           )}
-          <button className="app-topbar-action" onClick={logout} title="Log out">
+          <button
+            className="app-topbar-action"
+            onClick={logout}
+            title="Log out"
+          >
             <LogoutIcon />
           </button>
         </div>

@@ -9,20 +9,40 @@ export async function pullExercises(): Promise<void> {
   const data = await res.json();
   const now = new Date().toISOString();
   await db.exercises.bulkPut(
-    data.map((e: { id: number; name: string; primary_muscles: { name: string }[]; secondary_muscles: { name: string }[] }) => ({
-      id: e.id,
-      name: e.name,
-      primaryMuscles: e.primary_muscles.map((m) => m.name),
-      secondaryMuscles: e.secondary_muscles.map((m) => m.name),
-      updatedAt: now,
-    })),
+    data.map(
+      (e: {
+        id: number;
+        name: string;
+        primary_muscles: { name: string }[];
+        secondary_muscles: { name: string }[];
+      }) => ({
+        id: e.id,
+        name: e.name,
+        primaryMuscles: e.primary_muscles.map((m) => m.name),
+        secondaryMuscles: e.secondary_muscles.map((m) => m.name),
+        updatedAt: now,
+      }),
+    ),
   );
 }
 
 export async function pullWorkouts(): Promise<void> {
   const res = await apiClient.get("/api/workouts/");
   if (!res.ok) return;
-  const remoteWorkouts: { id: number; sets: { id: number; exercise: { id: number; name: string; primary_muscles: { name: string }[]; secondary_muscles: { name: string }[] }; reps: number; weight: number }[] }[] = await res.json();
+  const remoteWorkouts: {
+    id: number;
+    sets: {
+      id: number;
+      exercise: {
+        id: number;
+        name: string;
+        primary_muscles: { name: string }[];
+        secondary_muscles: { name: string }[];
+      };
+      reps: number;
+      weight: number;
+    }[];
+  }[] = await res.json();
 
   for (const rw of remoteWorkouts) {
     // Look up an existing local workout that has this remoteId
@@ -43,7 +63,10 @@ export async function pullWorkouts(): Promise<void> {
       // Upsert sets
       for (let i = 0; i < rw.sets.length; i++) {
         const rs = rw.sets[i]!;
-        const existingSet = await db.workoutSets.where("remoteId").equals(rs.id).first();
+        const existingSet = await db.workoutSets
+          .where("remoteId")
+          .equals(rs.id)
+          .first();
         if (!existingSet) {
           await db.workoutSets.put({
             id: crypto.randomUUID(),
@@ -62,7 +85,10 @@ export async function pullWorkouts(): Promise<void> {
       // Update existing sets
       for (let i = 0; i < rw.sets.length; i++) {
         const rs = rw.sets[i]!;
-        const existingSet = await db.workoutSets.where("remoteId").equals(rs.id).first();
+        const existingSet = await db.workoutSets
+          .where("remoteId")
+          .equals(rs.id)
+          .first();
         if (!existingSet) {
           await db.workoutSets.put({
             id: crypto.randomUUID(),
@@ -124,11 +150,14 @@ export async function pushPendingSets(): Promise<void> {
       }
     } else {
       // Create new
-      const res = await apiClient.post(`/api/workouts/${workout.remoteId}/sets/`, {
-        exercise_id: set.exerciseId,
-        reps: set.reps,
-        weight: set.weight,
-      });
+      const res = await apiClient.post(
+        `/api/workouts/${workout.remoteId}/sets/`,
+        {
+          exercise_id: set.exerciseId,
+          reps: set.reps,
+          weight: set.weight,
+        },
+      );
       if (res.ok) {
         const data = await res.json();
         await db.workoutSets.update(set.id, {

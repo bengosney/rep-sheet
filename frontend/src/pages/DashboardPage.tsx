@@ -2,7 +2,12 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router-dom";
 import { db } from "@/db/schema";
 import { useSync } from "@/hooks/useSync";
-import { calcVolume, formatDuration, formatRelativeDate, formatVolume } from "@/utils/formatting";
+import {
+  calcVolume,
+  formatDuration,
+  formatRelativeDate,
+  formatVolume,
+} from "@/utils/formatting";
 import { ChartIcon, PlayIcon } from "@/components/Icon";
 import { EmptyState } from "@/components/EmptyState";
 
@@ -33,17 +38,22 @@ export function DashboardPage() {
       .sortBy("startedAt"),
   );
 
-  const allSets = useLiveQuery(() => db.workoutSets.filter((s) => !s.deletedAt).toArray());
+  const allSets = useLiveQuery(() =>
+    db.workoutSets.filter((s) => !s.deletedAt).toArray(),
+  );
 
   // This week's workouts
-  const weekWorkouts = allWorkouts?.filter((w) => {
-    const d = new Date(w.startedAt);
-    return d >= monday && d <= sunday;
-  }) ?? [];
+  const weekWorkouts =
+    allWorkouts?.filter((w) => {
+      const d = new Date(w.startedAt);
+      return d >= monday && d <= sunday;
+    }) ?? [];
 
   // Weekly volume
   const weekWorkoutIds = new Set(weekWorkouts.map((w) => w.id));
-  const weekSets = (allSets ?? []).filter((s) => weekWorkoutIds.has(s.workoutId));
+  const weekSets = (allSets ?? []).filter((s) =>
+    weekWorkoutIds.has(s.workoutId),
+  );
   const weekVolume = calcVolume(weekSets);
 
   // Weekly bar chart data (Mon–Sun)
@@ -52,9 +62,13 @@ export function DashboardPage() {
     dayDate.setDate(monday.getDate() + i);
     const dayStr = dayDate.toDateString();
     const dayWorkoutIds = new Set(
-      weekWorkouts.filter((w) => new Date(w.startedAt).toDateString() === dayStr).map((w) => w.id),
+      weekWorkouts
+        .filter((w) => new Date(w.startedAt).toDateString() === dayStr)
+        .map((w) => w.id),
     );
-    const dayVol = calcVolume((allSets ?? []).filter((s) => dayWorkoutIds.has(s.workoutId)));
+    const dayVol = calcVolume(
+      (allSets ?? []).filter((s) => dayWorkoutIds.has(s.workoutId)),
+    );
     const isToday = new Date().toDateString() === dayStr;
     return { label, volume: dayVol, isToday };
   });
@@ -94,7 +108,10 @@ export function DashboardPage() {
         </div>
         <div className="bento-cell">
           <div className="bento-cell-label">Volume</div>
-          <div className="bento-cell-value-sm" style={{ fontSize: "28px", marginBottom: "2px" }}>
+          <div
+            className="bento-cell-value-sm"
+            style={{ fontSize: "28px", marginBottom: "2px" }}
+          >
             {formatVolume(weekVolume)}
           </div>
           <div className="bento-cell-sub">LBS Moved</div>
@@ -104,7 +121,11 @@ export function DashboardPage() {
       <div style={{ height: "4px" }} />
 
       {/* Start session CTA */}
-      <button className="cta-btn" onClick={startNewWorkout} style={{ marginBottom: "4px" }}>
+      <button
+        className="cta-btn"
+        onClick={startNewWorkout}
+        style={{ marginBottom: "4px" }}
+      >
         START NEW SESSION
         <PlayIcon />
       </button>
@@ -124,7 +145,9 @@ export function DashboardPage() {
               <div key={i} className="chart-bar-wrap">
                 {d.volume > 0 && (
                   <div className="chart-bar-label">
-                    {d.volume >= 1000 ? `${Math.round(d.volume / 1000)}K` : d.volume}
+                    {d.volume >= 1000
+                      ? `${Math.round(d.volume / 1000)}K`
+                      : d.volume}
                   </div>
                 )}
                 <div
@@ -143,7 +166,9 @@ export function DashboardPage() {
       {/* Recent activity */}
       <div className="section-heading">
         <span className="section-title">Recent Activity</span>
-        <a className="section-link" href="/history">View All</a>
+        <a className="section-link" href="/history">
+          View All
+        </a>
       </div>
       <div className="activity-list">
         {recentWorkouts.length === 0 ? (
@@ -165,13 +190,16 @@ export function DashboardPage() {
                   <div>
                     <div className="activity-name">{w.name || dateLabel}</div>
                     <div className="activity-meta">
-                      {dateLabel}{duration ? ` • ${duration}` : ""}
+                      {dateLabel}
+                      {duration ? ` • ${duration}` : ""}
                     </div>
                   </div>
                 </div>
                 {vol > 0 && (
                   <div className="activity-vol">
-                    <div className="activity-vol-value">{vol.toLocaleString()}</div>
+                    <div className="activity-vol-value">
+                      {vol.toLocaleString()}
+                    </div>
                     <div className="activity-vol-unit">LBS</div>
                   </div>
                 )}

@@ -8,10 +8,20 @@ interface FormFieldProps {
   autoComplete?: string;
 }
 
-export function FormField({ id, label, type = "text", value, onChange, required, autoComplete }: FormFieldProps) {
+export function FormField({
+  id,
+  label,
+  type = "text",
+  value,
+  onChange,
+  required,
+  autoComplete,
+}: FormFieldProps) {
   return (
     <div className="form-field">
-      <label className="form-label" htmlFor={id}>{label}</label>
+      <label className="form-label" htmlFor={id}>
+        {label}
+      </label>
       <input
         id={id}
         className="form-input"

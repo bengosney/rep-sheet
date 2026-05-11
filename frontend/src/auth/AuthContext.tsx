@@ -1,4 +1,10 @@
-import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  useCallback,
+  type ReactNode,
+} from "react";
 import { apiClient } from "@/api/client";
 
 interface User {
@@ -17,23 +23,24 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
+  const [user, setUser] = useState<User | null>(() => {
     const cached = localStorage.getItem("cachedUser");
     if (cached) {
       try {
-        setUser(JSON.parse(cached));
+        return JSON.parse(cached);
       } catch {
         localStorage.removeItem("cachedUser");
       }
     }
-    setLoading(false);
-  }, []);
+    return null;
+  });
+  const loading = false;
 
   const login = useCallback(async (email: string, password: string) => {
-    const response = await apiClient.post("/api/auth/token/", { email, password });
+    const response = await apiClient.post("/api/auth/token/", {
+      email,
+      password,
+    });
     if (!response.ok) throw new Error("Login failed");
     const data = await response.json();
     localStorage.setItem("accessToken", data.access_token);
@@ -44,15 +51,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(userData);
   }, []);
 
-  const register = useCallback(async (email: string, password: string) => {
-    const response = await apiClient.post("/api/auth/register/", { email, password });
-    if (!response.ok) throw new Error("Registration failed");
-    const data = await response.json();
-    const userData: User = { id: data.id, email: data.email };
-    localStorage.setItem("cachedUser", JSON.stringify(userData));
-    // Login after register
-    await login(email, password);
-  }, [login]);
+  const register = useCallback(
+    async (email: string, password: string) => {
+      const response = await apiClient.post("/api/auth/register/", {
+        email,
+        password,
+      });
+      if (!response.ok) throw new Error("Registration failed");
+      const data = await response.json();
+      const userData: User = { id: data.id, email: data.email };
+      localStorage.setItem("cachedUser", JSON.stringify(userData));
+      // Login after register
+      await login(email, password);
+    },
+    [login],
+  );
 
   const logout = useCallback(() => {
     localStorage.removeItem("accessToken");

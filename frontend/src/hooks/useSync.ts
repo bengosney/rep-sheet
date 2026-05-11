@@ -27,9 +27,12 @@ export function useSync() {
 
   useEffect(() => {
     if (!online) return;
-    triggerSync();
+    const timeout = setTimeout(triggerSync, 0);
     const interval = setInterval(triggerSync, 30_000);
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(timeout);
+      clearInterval(interval);
+    };
   }, [online, triggerSync]);
 
   return { online, syncing, lastSynced, triggerSync };

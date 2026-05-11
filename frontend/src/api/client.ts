@@ -30,7 +30,10 @@ async function refreshToken(): Promise<boolean> {
   return true;
 }
 
-async function request(path: string, options: RequestInit = {}): Promise<Response> {
+async function request(
+  path: string,
+  options: RequestInit = {},
+): Promise<Response> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     ...getAuthHeaders(),
@@ -43,7 +46,10 @@ async function request(path: string, options: RequestInit = {}): Promise<Respons
     const refreshed = await refreshToken();
     if (refreshed) {
       const retryHeaders = { ...headers, ...getAuthHeaders() };
-      response = await fetch(`${BASE_URL}${path}`, { ...options, headers: retryHeaders });
+      response = await fetch(`${BASE_URL}${path}`, {
+        ...options,
+        headers: retryHeaders,
+      });
     }
   }
 

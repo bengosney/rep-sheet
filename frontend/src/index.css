@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800;900&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800;900&display=swap");
 
 *,
 *::before,
@@ -10,24 +10,24 @@
 
 :root {
   /* Backgrounds */
-  --bg:        #131313;
+  --bg: #131313;
   --surface-1: #1c1b1b;
   --surface-2: #201f1f;
   --surface-3: #2a2a2a;
   --surface-4: #353534;
 
   /* Accent */
-  --accent:      #c3f400;
+  --accent: #c3f400;
   --accent-dark: #556d00;
-  --accent-bg:   rgba(195, 244, 0, 0.1);
+  --accent-bg: rgba(195, 244, 0, 0.1);
 
   /* Warning / Recovery */
-  --warn:      #ff5e07;
+  --warn: #ff5e07;
   --warn-dark: #531900;
 
   /* Text */
-  --text:       #ffffff;
-  --text-dim:   #e5e2e1;
+  --text: #ffffff;
+  --text-dim: #e5e2e1;
   --text-muted: #c4c9ac;
 
   /* Borders */
@@ -35,18 +35,20 @@
 
   /* Radius */
   --radius-sm: 2px;
-  --radius:    4px;
+  --radius: 4px;
   --radius-md: 8px;
 
   /* Font */
-  --font: 'Geist', system-ui, -apple-system, sans-serif;
+  --font: "Geist", system-ui, -apple-system, sans-serif;
 
   /* Nav */
-  --nav-height:    56px;
+  --nav-height: 56px;
   --bottom-height: 64px;
 }
 
-html, body, #root {
+html,
+body,
+#root {
   height: 100%;
   overflow: hidden;
 }
@@ -717,7 +719,7 @@ body {
 }
 
 .set-row.active::before {
-  content: '';
+  content: "";
   position: absolute;
   left: 0;
   top: 50%;
@@ -841,7 +843,7 @@ body {
 
 .up-next-card {
   background: #0e0e0e;
-  border: 1px solid rgba(255,255,255,0.05);
+  border: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: var(--radius);
   padding: 17px;
   display: flex;
@@ -880,7 +882,7 @@ body {
 .exercise-selector {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.85);
+  background: rgba(0, 0, 0, 0.85);
   z-index: 50;
   display: flex;
   flex-direction: column;

@@ -8,7 +8,13 @@ interface SearchBarProps {
   style?: React.CSSProperties;
 }
 
-export function SearchBar({ value, onChange, placeholder = "SEARCH", autoFocus, style }: SearchBarProps) {
+export function SearchBar({
+  value,
+  onChange,
+  placeholder = "SEARCH",
+  autoFocus,
+  style,
+}: SearchBarProps) {
   return (
     <div className="search-bar" style={style}>
       <SearchIcon className="search-icon" />

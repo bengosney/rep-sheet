@@ -2,7 +2,11 @@ export function calcVolume(sets: { reps: number; weight: number }[]): number {
   return sets.reduce((sum, s) => sum + s.reps * s.weight, 0);
 }
 
-export function formatDuration(startedAt: string, completedAt: string | null, fallback = ""): string {
+export function formatDuration(
+  startedAt: string,
+  completedAt: string | null,
+  fallback = "",
+): string {
   if (!completedAt) return fallback;
   const ms = new Date(completedAt).getTime() - new Date(startedAt).getTime();
   const mins = Math.floor(ms / 60000);

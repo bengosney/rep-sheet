@@ -81,7 +81,9 @@ export function ExercisesPage() {
 
       {/* Exercise list */}
       {exercises.length === 0 ? (
-        <EmptyState>No exercises loaded yet. Connect to the server to sync.</EmptyState>
+        <EmptyState>
+          No exercises loaded yet. Connect to the server to sync.
+        </EmptyState>
       ) : filtered.length === 0 ? (
         <EmptyState>No exercises match your search.</EmptyState>
       ) : (

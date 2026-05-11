@@ -31,8 +31,24 @@ export function LoginPage() {
       <form className="auth-form" onSubmit={handleSubmit}>
         <h2>Sign In</h2>
         {error && <p className="form-error">{error}</p>}
-        <FormField id="email" label="Email" type="email" value={email} onChange={setEmail} required autoComplete="email" />
-        <FormField id="password" label="Password" type="password" value={password} onChange={setPassword} required autoComplete="current-password" />
+        <FormField
+          id="email"
+          label="Email"
+          type="email"
+          value={email}
+          onChange={setEmail}
+          required
+          autoComplete="email"
+        />
+        <FormField
+          id="password"
+          label="Password"
+          type="password"
+          value={password}
+          onChange={setPassword}
+          required
+          autoComplete="current-password"
+        />
         <button className="form-submit" type="submit" disabled={loading}>
           {loading ? "SIGNING IN..." : "SIGN IN"}
         </button>
