@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useAuth } from "@/auth/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
+import { FormField } from "@/components/FormField";
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -30,30 +31,8 @@ export function LoginPage() {
       <form className="auth-form" onSubmit={handleSubmit}>
         <h2>Sign In</h2>
         {error && <p className="form-error">{error}</p>}
-        <div className="form-field">
-          <label className="form-label" htmlFor="email">Email</label>
-          <input
-            id="email"
-            className="form-input"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            autoComplete="email"
-          />
-        </div>
-        <div className="form-field">
-          <label className="form-label" htmlFor="password">Password</label>
-          <input
-            id="password"
-            className="form-input"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            autoComplete="current-password"
-          />
-        </div>
+        <FormField id="email" label="Email" type="email" value={email} onChange={setEmail} required autoComplete="email" />
+        <FormField id="password" label="Password" type="password" value={password} onChange={setPassword} required autoComplete="current-password" />
         <button className="form-submit" type="submit" disabled={loading}>
           {loading ? "SIGNING IN..." : "SIGN IN"}
         </button>

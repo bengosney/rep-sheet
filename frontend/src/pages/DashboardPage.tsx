@@ -2,6 +2,9 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router-dom";
 import { db } from "@/db/schema";
 import { useSync } from "@/hooks/useSync";
+import { calcVolume, formatDuration, formatRelativeDate, formatVolume } from "@/utils/formatting";
+import { ChartIcon, PlayIcon } from "@/components/Icon";
+import { EmptyState } from "@/components/EmptyState";
 
 const DAYS = ["M", "T", "W", "T", "F", "S", "S"];
 
@@ -15,31 +18,6 @@ function getWeekBounds() {
   sunday.setDate(monday.getDate() + 6);
   sunday.setHours(23, 59, 59, 999);
   return { monday, sunday };
-}
-
-function formatRelativeDate(iso: string): string {
-  const date = new Date(iso);
-  const now = new Date();
-  const diffDays = Math.floor((now.getTime() - date.getTime()) / 86400000);
-  if (diffDays === 0) return "Today";
-  if (diffDays === 1) return "Yesterday";
-  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  if (diffDays < 7) return days[date.getDay()]!;
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-}
-
-function formatDuration(startedAt: string, completedAt: string | null): string {
-  if (!completedAt) return "";
-  const ms = new Date(completedAt).getTime() - new Date(startedAt).getTime();
-  const mins = Math.floor(ms / 60000);
-  if (mins < 60) return `${mins}m`;
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  return m === 0 ? `${h}h` : `${h}h ${m}m`;
-}
-
-function calcVolume(sets: { reps: number; weight: number }[]): number {
-  return sets.reduce((sum, s) => sum + s.reps * s.weight, 0);
 }
 
 export function DashboardPage() {
@@ -117,7 +95,7 @@ export function DashboardPage() {
         <div className="bento-cell">
           <div className="bento-cell-label">Volume</div>
           <div className="bento-cell-value-sm" style={{ fontSize: "28px", marginBottom: "2px" }}>
-            {weekVolume >= 1000 ? `${(weekVolume / 1000).toFixed(1)}K` : weekVolume.toLocaleString()}
+            {formatVolume(weekVolume)}
           </div>
           <div className="bento-cell-sub">LBS Moved</div>
         </div>
@@ -128,9 +106,7 @@ export function DashboardPage() {
       {/* Start session CTA */}
       <button className="cta-btn" onClick={startNewWorkout} style={{ marginBottom: "4px" }}>
         START NEW SESSION
-        <svg width="14" height="18" viewBox="0 0 14 18" fill="currentColor">
-          <path d="M0 0l14 9-14 9V0z"/>
-        </svg>
+        <PlayIcon />
       </button>
 
       <div style={{ height: "4px" }} />
@@ -138,9 +114,7 @@ export function DashboardPage() {
       {/* Weekly output chart */}
       <div className="chart-section" style={{ marginBottom: "16px" }}>
         <div className="chart-header">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-          </svg>
+          <ChartIcon />
           Weekly Output
         </div>
         <div className="chart-bars">
@@ -173,7 +147,7 @@ export function DashboardPage() {
       </div>
       <div className="activity-list">
         {recentWorkouts.length === 0 ? (
-          <div className="empty-state">No workouts yet. Start your first session!</div>
+          <EmptyState>No workouts yet. Start your first session!</EmptyState>
         ) : (
           recentWorkouts.map((w) => {
             const sets = getWorkoutSets(w.id);

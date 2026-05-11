@@ -3,6 +3,10 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, type Exercise, type WorkoutSet } from "@/db/schema";
 import { useSync } from "@/hooks/useSync";
+import { BackArrowIcon, DotsIcon, TrashIcon, PlusIcon } from "@/components/Icon";
+import { SearchBar } from "@/components/SearchBar";
+import { Modal } from "@/components/Modal";
+import { EmptyState } from "@/components/EmptyState";
 
 function useElapsed(startedAt: string): string {
   const [elapsed, setElapsed] = useState(0);
@@ -128,10 +132,7 @@ export function ActiveWorkoutPage() {
       <header className="active-header">
         <div className="active-header-left">
           <button className="active-header-back" onClick={() => navigate(-1)}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="19" y1="12" x2="5" y2="12"/>
-              <polyline points="12 19 5 12 12 5"/>
-            </svg>
+            <BackArrowIcon />
           </button>
           <div>
             <div className="active-header-label">Active Session</div>
@@ -177,9 +178,7 @@ export function ActiveWorkoutPage() {
               onClick={() => setShowExercisePicker(true)}
               title="Change exercise"
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>
-              </svg>
+              <DotsIcon />
             </button>
           </div>
 
@@ -204,11 +203,7 @@ export function ActiveWorkoutPage() {
                     onClick={() => deleteSet(s.id)}
                     title="Delete set"
                   >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="3 6 5 6 21 6"/>
-                      <path d="M19 6l-1 14H6L5 6"/>
-                      <path d="M10 11v6M14 11v6"/>
-                    </svg>
+                    <TrashIcon />
                   </button>
                 </div>
               </div>
@@ -246,9 +241,7 @@ export function ActiveWorkoutPage() {
 
           {/* Add set / change exercise */}
           <button className="add-set-btn" onClick={() => setShowExercisePicker(true)}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-            </svg>
+            <PlusIcon />
             ADD EXERCISE
           </button>
         </div>
@@ -275,29 +268,18 @@ export function ActiveWorkoutPage() {
 
       {/* Exercise picker */}
       {showExercisePicker && (
-        <div className="exercise-selector">
-          <div className="exercise-selector-header">
-            <span className="exercise-selector-title">Select Exercise</span>
-            <button className="exercise-selector-close" onClick={() => setShowExercisePicker(false)}>×</button>
-          </div>
+        <Modal title="Select Exercise" onClose={() => setShowExercisePicker(false)}>
           <div style={{ padding: "12px 20px 0", background: "var(--bg)", flexShrink: 0 }}>
-            <div className="search-bar">
-              <svg className="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-              </svg>
-              <input
-                className="search-input"
-                type="text"
-                placeholder="SEARCH EXERCISE"
-                value={exerciseSearch}
-                onChange={(e) => setExerciseSearch(e.target.value)}
-                autoFocus
-              />
-            </div>
+            <SearchBar
+              value={exerciseSearch}
+              onChange={setExerciseSearch}
+              placeholder="SEARCH EXERCISE"
+              autoFocus
+            />
           </div>
           <div className="exercise-selector-list">
             {filteredExercises.length === 0 ? (
-              <div className="empty-state">No exercises found</div>
+              <EmptyState>No exercises found</EmptyState>
             ) : (
               filteredExercises.map((ex) => (
                 <div key={ex.id} className="exercise-option" onClick={() => selectExercise(ex)}>
@@ -309,7 +291,7 @@ export function ActiveWorkoutPage() {
               ))
             )}
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

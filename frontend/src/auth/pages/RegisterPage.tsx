@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useAuth } from "@/auth/AuthContext";
 import { Link, useNavigate } from "react-router-dom";
+import { FormField } from "@/components/FormField";
 
 export function RegisterPage() {
   const { register } = useAuth();
@@ -35,42 +36,9 @@ export function RegisterPage() {
       <form className="auth-form" onSubmit={handleSubmit}>
         <h2>Create Account</h2>
         {error && <p className="form-error">{error}</p>}
-        <div className="form-field">
-          <label className="form-label" htmlFor="email">Email</label>
-          <input
-            id="email"
-            className="form-input"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            autoComplete="email"
-          />
-        </div>
-        <div className="form-field">
-          <label className="form-label" htmlFor="password">Password</label>
-          <input
-            id="password"
-            className="form-input"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            autoComplete="new-password"
-          />
-        </div>
-        <div className="form-field">
-          <label className="form-label" htmlFor="confirm">Confirm Password</label>
-          <input
-            id="confirm"
-            className="form-input"
-            type="password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            required
-            autoComplete="new-password"
-          />
-        </div>
+        <FormField id="email" label="Email" type="email" value={email} onChange={setEmail} required autoComplete="email" />
+        <FormField id="password" label="Password" type="password" value={password} onChange={setPassword} required autoComplete="new-password" />
+        <FormField id="confirm" label="Confirm Password" type="password" value={confirmPassword} onChange={setConfirmPassword} required autoComplete="new-password" />
         <button className="form-submit" type="submit" disabled={loading}>
           {loading ? "CREATING..." : "CREATE ACCOUNT"}
         </button>

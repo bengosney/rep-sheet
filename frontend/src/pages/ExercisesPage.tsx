@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/db/schema";
+import { SearchBar } from "@/components/SearchBar";
+import { EmptyState } from "@/components/EmptyState";
 
 const MUSCLE_EMOJI: Record<string, string> = {
   chest: "💪",
@@ -57,19 +59,12 @@ export function ExercisesPage() {
         <h1>Exercises</h1>
       </div>
 
-      {/* Search */}
-      <div className="search-bar" style={{ marginBottom: "12px" }}>
-        <svg className="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-        </svg>
-        <input
-          className="search-input"
-          type="text"
-          placeholder="SEARCH EXERCISE"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
+      <SearchBar
+        value={search}
+        onChange={setSearch}
+        placeholder="SEARCH EXERCISE"
+        style={{ marginBottom: "12px" }}
+      />
 
       {/* Filter chips */}
       <div className="filter-chips">
@@ -86,11 +81,9 @@ export function ExercisesPage() {
 
       {/* Exercise list */}
       {exercises.length === 0 ? (
-        <div className="empty-state">
-          No exercises loaded yet. Connect to the server to sync.
-        </div>
+        <EmptyState>No exercises loaded yet. Connect to the server to sync.</EmptyState>
       ) : filtered.length === 0 ? (
-        <div className="empty-state">No exercises match your search.</div>
+        <EmptyState>No exercises match your search.</EmptyState>
       ) : (
         filtered.map((ex) => (
           <div key={ex.id} className="exercise-card">

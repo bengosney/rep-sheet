@@ -1,28 +1,9 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate } from "react-router-dom";
 import { db } from "@/db/schema";
-
-function calcVolume(sets: { reps: number; weight: number }[]): number {
-  return sets.reduce((sum, s) => sum + s.reps * s.weight, 0);
-}
-
-function formatTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
-}
-
-function formatDuration(startedAt: string, completedAt: string | null): string {
-  if (!completedAt) return "In progress";
-  const ms = new Date(completedAt).getTime() - new Date(startedAt).getTime();
-  const mins = Math.floor(ms / 60000);
-  if (mins < 60) return `${mins}m`;
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  return m === 0 ? `${h}h` : `${h}h ${m}m`;
-}
+import { calcVolume, formatDuration, formatTime } from "@/utils/formatting";
+import { CalendarIcon } from "@/components/Icon";
+import { EmptyState } from "@/components/EmptyState";
 
 function getMonthKey(iso: string): string {
   return new Date(iso).toLocaleDateString("en-US", { month: "long", year: "numeric" }).toUpperCase();
@@ -73,7 +54,7 @@ export function HistoryPage() {
       </div>
 
       {workouts.length === 0 ? (
-        <div className="empty-state">No workouts yet. Start your first session!</div>
+        <EmptyState>No workouts yet. Start your first session!</EmptyState>
       ) : (
         Array.from(groups.entries()).map(([month, monthWorkouts]) => (
           <div key={month} className="month-group">
@@ -81,7 +62,7 @@ export function HistoryPage() {
             {monthWorkouts.map((w) => {
               const sets = getWorkoutSets(w.id);
               const vol = calcVolume(sets);
-              const duration = formatDuration(w.startedAt, w.completedAt);
+              const duration = formatDuration(w.startedAt, w.completedAt, "In progress");
               return (
                 <div
                   key={w.id}
@@ -94,11 +75,7 @@ export function HistoryPage() {
                         {w.name || new Date(w.startedAt).toLocaleDateString("en-US", { weekday: "long" })}
                       </div>
                       <div className="workout-card-date">
-                        <svg width="12" height="13" viewBox="0 0 12 14" fill="none">
-                          <rect x="1" y="2" width="10" height="11" rx="1" stroke="currentColor" strokeWidth="1.2"/>
-                          <path d="M1 5h10" stroke="currentColor" strokeWidth="1.2"/>
-                          <path d="M4 1v2M8 1v2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
-                        </svg>
+                        <CalendarIcon />
                         {getCardDate(w.startedAt)}
                       </div>
                     </div>
