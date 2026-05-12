@@ -243,7 +243,7 @@ export function ActiveWorkoutPage() {
           <div className="set-table">
             <div className="set-table-header">
               <div className="set-table-col">SET</div>
-              <div className="set-table-col">LBS</div>
+              <div className="set-table-col">KG</div>
               <div className="set-table-col">REPS</div>
               <div className="set-table-col" />
             </div>

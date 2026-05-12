@@ -98,7 +98,7 @@ export function HistoryPage() {
                     <div className="workout-stat">
                       <div className="workout-stat-label">VOL</div>
                       <div className="workout-stat-value">
-                        {vol > 0 ? `${vol.toLocaleString()} lbs` : "—"}
+                        {vol > 0 ? `${vol.toLocaleString()} kg` : "—"}
                       </div>
                     </div>
                     <div className="workout-stat">

@@ -114,7 +114,7 @@ export function DashboardPage() {
           >
             {formatVolume(weekVolume)}
           </div>
-          <div className="bento-cell-sub">LBS Moved</div>
+          <div className="bento-cell-sub">KG Moved</div>
         </div>
       </div>
 
@@ -200,7 +200,7 @@ export function DashboardPage() {
                     <div className="activity-vol-value">
                       {vol.toLocaleString()}
                     </div>
-                    <div className="activity-vol-unit">LBS</div>
+                    <div className="activity-vol-unit">KG</div>
                   </div>
                 )}
               </div>
