@@ -5,7 +5,7 @@ import {
   useCallback,
   type ReactNode,
 } from "react";
-import { apiClient } from "@/api/client";
+import client from "@/api/client";
 
 interface User {
   id: number;
@@ -37,12 +37,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loading = false;
 
   const login = useCallback(async (email: string, password: string) => {
-    const response = await apiClient.post("/api/auth/token/", {
-      email,
-      password,
+    const { data, error } = await client.POST("/api/auth/token/", {
+      body: { email, password },
     });
-    if (!response.ok) throw new Error("Login failed");
-    const data = await response.json();
+    if (error) throw new Error("Login failed");
     localStorage.setItem("accessToken", data.access_token);
     localStorage.setItem("refreshToken", data.refresh_token);
     // API doesn't expose a /me/ endpoint — store email directly
@@ -53,12 +51,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(
     async (email: string, password: string) => {
-      const response = await apiClient.post("/api/auth/register/", {
-        email,
-        password,
+      const { data, error } = await client.POST("/api/auth/register/", {
+        body: { email, password },
       });
-      if (!response.ok) throw new Error("Registration failed");
-      const data = await response.json();
+      if (error) throw new Error("Registration failed");
       const userData: User = { id: data.id, email: data.email };
       localStorage.setItem("cachedUser", JSON.stringify(userData));
       // Login after register

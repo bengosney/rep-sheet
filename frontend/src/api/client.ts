@@ -1,66 +1,53 @@
+import createClient, { type Middleware } from "openapi-fetch";
+import type { paths } from "./schema";
 import config from "@/config";
 
-const BASE_URL = config.apiBaseUrl;
-
-function getAuthHeaders(): Record<string, string> {
-  const token = localStorage.getItem("accessToken");
-  if (!token) return {};
-  return { Authorization: `Bearer ${token}` };
-}
-
-async function refreshToken(): Promise<boolean> {
-  const refresh = localStorage.getItem("refreshToken");
-  if (!refresh) return false;
-
-  const response = await fetch(`${BASE_URL}/api/auth/token/refresh/`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ refresh_token: refresh }),
-  });
-
-  if (!response.ok) {
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("refreshToken");
-    return false;
-  }
-
-  const data = await response.json();
-  localStorage.setItem("accessToken", data.access_token);
-  localStorage.setItem("refreshToken", data.refresh_token);
-  return true;
-}
-
-async function request(
-  path: string,
-  options: RequestInit = {},
-): Promise<Response> {
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    ...getAuthHeaders(),
-    ...(options.headers as Record<string, string>),
-  };
-
-  let response = await fetch(`${BASE_URL}${path}`, { ...options, headers });
-
-  if (response.status === 401) {
-    const refreshed = await refreshToken();
-    if (refreshed) {
-      const retryHeaders = { ...headers, ...getAuthHeaders() };
-      response = await fetch(`${BASE_URL}${path}`, {
-        ...options,
-        headers: retryHeaders,
-      });
+const authMiddleware: Middleware = {
+  async onRequest({ request }) {
+    const token = localStorage.getItem("accessToken");
+    if (token) {
+      request.headers.set("Authorization", `Bearer ${token}`);
     }
-  }
+    return request;
+  },
+  async onResponse({ request, response }) {
+    if (response.status !== 401) return response;
 
-  return response;
-}
+    const refresh = localStorage.getItem("refreshToken");
+    if (!refresh) return response;
 
-export const apiClient = {
-  get: (path: string) => request(path),
-  post: (path: string, body: unknown) =>
-    request(path, { method: "POST", body: JSON.stringify(body) }),
-  put: (path: string, body: unknown) =>
-    request(path, { method: "PUT", body: JSON.stringify(body) }),
-  delete: (path: string) => request(path, { method: "DELETE" }),
+    const refreshRes = await fetch(
+      `${config.apiBaseUrl}/api/auth/token/refresh/`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: refresh }),
+      },
+    );
+
+    if (!refreshRes.ok) {
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("refreshToken");
+      return response;
+    }
+
+    const data = await refreshRes.json();
+    localStorage.setItem("accessToken", data.access_token);
+    localStorage.setItem("refreshToken", data.refresh_token);
+
+    // Retry original request with new token
+    const retryRequest = new Request(request, {
+      headers: new Headers(request.headers),
+    });
+    retryRequest.headers.set("Authorization", `Bearer ${data.access_token}`);
+    return fetch(retryRequest);
+  },
 };
+
+const client = createClient<paths>({
+  baseUrl: config.apiBaseUrl,
+});
+
+client.use(authMiddleware);
+
+export default client;

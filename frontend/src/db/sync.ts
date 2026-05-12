@@ -1,48 +1,26 @@
 import { db } from "./schema";
-import { apiClient } from "@/api/client";
+import client from "@/api/client";
 
 // ── Pull: fetch all server data and upsert into local DB ──────────────────────
 
 export async function pullExercises(): Promise<void> {
-  const res = await apiClient.get("/api/exercises/");
-  if (!res.ok) return;
-  const data = await res.json();
+  const { data } = await client.GET("/api/exercises/");
+  if (!data) return;
   const now = new Date().toISOString();
   await db.exercises.bulkPut(
-    data.map(
-      (e: {
-        id: number;
-        name: string;
-        primary_muscles: { name: string }[];
-        secondary_muscles: { name: string }[];
-      }) => ({
-        id: e.id,
-        name: e.name,
-        primaryMuscles: e.primary_muscles.map((m) => m.name),
-        secondaryMuscles: e.secondary_muscles.map((m) => m.name),
-        updatedAt: now,
-      }),
-    ),
+    data.map((e) => ({
+      id: e.id,
+      name: e.name,
+      primaryMuscles: e.primary_muscles.map((m) => m.name),
+      secondaryMuscles: e.secondary_muscles.map((m) => m.name),
+      updatedAt: now,
+    })),
   );
 }
 
 export async function pullWorkouts(): Promise<void> {
-  const res = await apiClient.get("/api/workouts/");
-  if (!res.ok) return;
-  const remoteWorkouts: {
-    id: number;
-    sets: {
-      id: number;
-      exercise: {
-        id: number;
-        name: string;
-        primary_muscles: { name: string }[];
-        secondary_muscles: { name: string }[];
-      };
-      reps: number;
-      weight: number;
-    }[];
-  }[] = await res.json();
+  const { data: remoteWorkouts } = await client.GET("/api/workouts/");
+  if (!remoteWorkouts) return;
 
   for (const rw of remoteWorkouts) {
     const existing = await db.workouts.where("remoteId").equals(rw.id).first();
@@ -143,9 +121,8 @@ export async function pushPendingWorkouts(): Promise<void> {
       await db.workouts.update(workout.id, { syncStatus: "synced" });
       continue;
     }
-    const res = await apiClient.post("/api/workouts/", {});
-    if (!res.ok) continue;
-    const data = await res.json();
+    const { data } = await client.POST("/api/workouts/");
+    if (!data) continue;
     await db.workouts.update(workout.id, {
       remoteId: data.id,
       syncStatus: "synced",
@@ -166,25 +143,31 @@ export async function pushPendingSets(): Promise<void> {
 
     if (set.remoteId !== null) {
       // Update existing
-      const res = await apiClient.put(
-        `/api/workouts/${workout.remoteId}/sets/${set.remoteId}/`,
-        { exercise_id: set.exerciseId, reps: set.reps, weight: set.weight },
+      const { error } = await client.PUT(
+        "/api/workouts/{workout_id}/sets/{id}/",
+        {
+          params: { path: { workout_id: workout.remoteId, id: set.remoteId } },
+          body: {
+            exercise_id: set.exerciseId,
+            reps: set.reps,
+            weight: set.weight,
+          },
+        },
       );
-      if (res.ok) {
+      if (!error) {
         await db.workoutSets.update(set.id, { syncStatus: "synced" });
       }
     } else {
       // Create new
-      const res = await apiClient.post(
-        `/api/workouts/${workout.remoteId}/sets/`,
-        {
+      const { data } = await client.POST("/api/workouts/{workout_id}/sets/", {
+        params: { path: { workout_id: workout.remoteId } },
+        body: {
           exercise_id: set.exerciseId,
           reps: set.reps,
           weight: set.weight,
         },
-      );
-      if (res.ok) {
-        const data = await res.json();
+      });
+      if (data) {
         await db.workoutSets.update(set.id, {
           remoteId: data.id,
           syncStatus: "synced",
