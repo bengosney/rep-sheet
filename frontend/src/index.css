@@ -6,6 +6,16 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-dark);
+}
+
+:root {
+  accent-color: var(--accent);
 }
 
 :root {

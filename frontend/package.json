@@ -10,6 +10,7 @@
     "generate-api": "openapi-typescript http://localhost:8000/docs/schema.json -o src/api/schema.d.ts"
   },
   "dependencies": {
+    "@headlessui/react": "^2.2.10",
     "dexie": "^4.0.11",
     "dexie-react-hooks": "^1.1.7",
     "openapi-fetch": "^0.17.0",

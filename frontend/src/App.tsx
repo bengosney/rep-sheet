@@ -7,6 +7,7 @@ import { DashboardPage } from "@/pages/DashboardPage";
 import { HistoryPage } from "@/pages/HistoryPage";
 import { ActiveWorkoutPage } from "@/workouts/pages/ActiveWorkoutPage";
 import { ExercisesPage } from "@/pages/ExercisesPage";
+import { DemoPage } from "@/pages/DemoPage";
 import type { ReactNode } from "react";
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -24,6 +25,7 @@ export function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route element={<Layout />}>
+            <Route path="/demo" element={<DemoPage />} />
             <Route
               path="/"
               element={
