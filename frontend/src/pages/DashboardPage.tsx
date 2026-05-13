@@ -197,9 +197,7 @@ export function DashboardPage() {
                 </div>
                 {vol > 0 && (
                   <div className="activity-vol">
-                    <div className="activity-vol-value">
-                      {vol.toLocaleString()}
-                    </div>
+                    <div className="activity-vol-value">{vol.toLocaleString()}</div>
                     <div className="activity-vol-unit">KG</div>
                   </div>
                 )}

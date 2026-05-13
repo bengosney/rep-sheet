@@ -1,6 +1,9 @@
 import createClient, { type Middleware } from "openapi-fetch";
 import type { paths } from "./schema";
 import config from "@/config";
+import logger from "@/logger";
+
+const log = logger.child({ module: "apiClient" });
 
 const authMiddleware: Middleware = {
   async onRequest({ request }) {
@@ -14,8 +17,12 @@ const authMiddleware: Middleware = {
     if (response.status !== 401) return response;
 
     const refresh = localStorage.getItem("refreshToken");
-    if (!refresh) return response;
+    if (!refresh) {
+      log.debug("token refresh skipped: no refresh token");
+      return response;
+    }
 
+    log.debug("refreshing access token");
     const refreshRes = await fetch(
       `${config.apiBaseUrl}/api/auth/token/refresh/`,
       {
@@ -26,14 +33,18 @@ const authMiddleware: Middleware = {
     );
 
     if (!refreshRes.ok) {
+      log.warn({ status: refreshRes.status }, "token refresh failed — clearing session");
       localStorage.removeItem("accessToken");
       localStorage.removeItem("refreshToken");
+      localStorage.removeItem("cachedUser");
+      window.dispatchEvent(new CustomEvent("auth:sessionExpired"));
       return response;
     }
 
     const data = await refreshRes.json();
     localStorage.setItem("accessToken", data.access_token);
     localStorage.setItem("refreshToken", data.refresh_token);
+    log.debug("access token refreshed");
 
     // Retry original request with new token
     const retryRequest = new Request(request, {

@@ -1,8 +1,10 @@
 import { useEffect, useCallback, useState, useRef } from "react";
 import { useOnline } from "./useOnline";
+import { useAuth } from "@/auth/AuthContext";
 import { sync } from "@/db/sync";
 
 export function useSync() {
+  const { user } = useAuth();
   const online = useOnline();
   const [syncing, setSyncing] = useState(false);
   const [lastSynced, setLastSynced] = useState<string | null>(
@@ -11,7 +13,7 @@ export function useSync() {
   const syncingRef = useRef(false);
 
   const triggerSync = useCallback(async () => {
-    if (!online || syncingRef.current) return;
+    if (!online || !user || syncingRef.current) return;
     syncingRef.current = true;
     setSyncing(true);
     try {
@@ -23,7 +25,7 @@ export function useSync() {
       syncingRef.current = false;
       setSyncing(false);
     }
-  }, [online]);
+  }, [online, user]);
 
   useEffect(() => {
     if (!online) return;
