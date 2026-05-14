@@ -14,6 +14,7 @@ PIP_PATH:=$(VENV_PATH)/bin/pip
 WHEEL_PATH:=$(VENV_PATH)/bin/wheel
 PRE_COMMIT_PATH:=~/.cargo/bin/prek
 NODE_MODULES:=$(FRONTEND_DIR)/node_modules
+PIP_INSTALLED:=$(VENV_PATH)/.pip-installed
 
 help: ## Display this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
@@ -71,7 +72,7 @@ $(UV_PATH):
 	@echo "Error: uv is not installed. Install it from https://github.com/astral-sh/uv" && false
 
 $(PRE_COMMIT_PATH): $(UV_PATH) $(VENV_PATH)
-	$(UV_PATH) pip install --python $(VENV_PATH)/bin/python pre-commit
+	@echo "Error: prek is not installed. Install it `uv tool install prek`" && false
 
 $(FRONTEND_DIR):
 	@mkdir -p $(FRONTEND_DIR)
@@ -89,9 +90,11 @@ clean: ## Remove all build files
 	rm -f $(BACKEND_DIR)/.testmondata
 	rm -rf $(FRONTEND_DIR)/dist
 
-install: $(VENV_PATH) $(BACKEND_DIR)/requirements.txt $(REQS) $(NODE_MODULES) ## Install all requirements (default)
-	@echo "Installing $(filter-out $(VENV_PATH) $(NODE_MODULES),$^)"
-	$(UV_PATH) pip sync --python $(VENV_PATH)/bin/python $(filter-out $(VENV_PATH) $(NODE_MODULES),$^)
+$(PIP_INSTALLED): $(BACKEND_DIR)/requirements.txt $(REQS) | $(VENV_PATH)
+	$(UV_PATH) pip sync --python $(VENV_PATH)/bin/python $^
+	@touch $@
 
-dev: ## Run backend and frontend dev servers
+install: $(PIP_INSTALLED) $(NODE_MODULES) ## Install all requirements (default)
+
+dev: install ## Run backend and frontend dev servers
 	honcho start
