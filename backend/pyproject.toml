@@ -23,6 +23,7 @@ dependencies = [
 optional-dependencies.dev = [
   "django-schematic",
   "django-stubs[compatible-mypy]",
+  "honcho",
   "icecream",
   "mypy",
 ]

@@ -94,5 +94,4 @@ install: $(VENV_PATH) $(BACKEND_DIR)/requirements.txt $(REQS) $(NODE_MODULES) ##
 	$(UV_PATH) pip sync --python $(VENV_PATH)/bin/python $(filter-out $(VENV_PATH) $(NODE_MODULES),$^)
 
 dev: ## Run backend and frontend dev servers
-	@echo "Starting backend and frontend..."
-	cd $(BACKEND_DIR) && python manage.py runserver & cd $(FRONTEND_DIR) && npm run dev & wait
+	honcho start
