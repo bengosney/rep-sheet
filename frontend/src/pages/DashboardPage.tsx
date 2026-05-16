@@ -50,7 +50,7 @@ export function DashboardPage() {
     }) ?? [];
 
   // Weekly volume
-  const weekWorkoutIds = new Set(weekWorkouts.map((w) => w.id));
+  const weekWorkoutIds = new Set(weekWorkouts.map((w) => w.localId));
   const weekSets = (allSets ?? []).filter((s) =>
     weekWorkoutIds.has(s.workoutId),
   );
@@ -64,7 +64,7 @@ export function DashboardPage() {
     const dayWorkoutIds = new Set(
       weekWorkouts
         .filter((w) => new Date(w.startedAt).toDateString() === dayStr)
-        .map((w) => w.id),
+        .map((w) => w.localId),
     );
     const dayVol = calcVolume(
       (allSets ?? []).filter((s) => dayWorkoutIds.has(s.workoutId)),
@@ -79,11 +79,11 @@ export function DashboardPage() {
   const recentWorkouts = (allWorkouts ?? []).slice(0, 3);
 
   async function startNewWorkout() {
-    const id = crypto.randomUUID();
+    const localId = crypto.randomUUID();
     const now = new Date().toISOString();
     await db.workouts.add({
-      id,
-      remoteId: null,
+      localId,
+      id: null,
       name: "",
       startedAt: now,
       completedAt: null,
@@ -91,11 +91,11 @@ export function DashboardPage() {
       deletedAt: null,
     });
     if (navigator.onLine) triggerSync();
-    navigate(`/workout/${id}`);
+    navigate(`/workout/${localId}`);
   }
 
-  const getWorkoutSets = (workoutId: string) =>
-    (allSets ?? []).filter((s) => s.workoutId === workoutId && !s.deletedAt);
+  const getWorkoutSets = (localId: string) =>
+    (allSets ?? []).filter((s) => s.workoutId === localId && !s.deletedAt);
 
   return (
     <div className="page">
@@ -175,15 +175,15 @@ export function DashboardPage() {
           <EmptyState>No workouts yet. Start your first session!</EmptyState>
         ) : (
           recentWorkouts.map((w) => {
-            const sets = getWorkoutSets(w.id);
+            const sets = getWorkoutSets(w.localId);
             const vol = calcVolume(sets);
             const duration = formatDuration(w.startedAt, w.completedAt);
             const dateLabel = formatRelativeDate(w.startedAt);
             return (
               <div
-                key={w.id}
+                key={w.localId}
                 className="activity-item"
-                onClick={() => navigate(`/workout/${w.id}`)}
+                onClick={() => navigate(`/workout/${w.localId}`)}
               >
                 <div className="activity-item-left">
                   <div className="activity-icon">💪</div>
@@ -197,7 +197,9 @@ export function DashboardPage() {
                 </div>
                 {vol > 0 && (
                   <div className="activity-vol">
-                    <div className="activity-vol-value">{vol.toLocaleString()}</div>
+                    <div className="activity-vol-value">
+                      {vol.toLocaleString()}
+                    </div>
                     <div className="activity-vol-unit">KG</div>
                   </div>
                 )}

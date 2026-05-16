@@ -79,7 +79,7 @@ export function ActiveWorkoutPage() {
     selectedExerciseId !== null ? selectedExerciseId : (exerciseIds[0] ?? null);
 
   const exerciseMap = new Map<number, Exercise>(
-    (exercises ?? []).map((e) => [e.id, e]),
+    (exercises ?? []).flatMap((e) => (e.id !== null ? [[e.id, e]] : [])),
   );
 
   const activeSets =
@@ -98,8 +98,8 @@ export function ActiveWorkoutPage() {
     const setId = crypto.randomUUID();
     const order = activeSets.length;
     await db.workoutSets.add({
-      id: setId,
-      remoteId: null,
+      localId: setId,
+      id: null,
       workoutId: id,
       exerciseId: activeExerciseId,
       reps,
@@ -112,8 +112,8 @@ export function ActiveWorkoutPage() {
     if (navigator.onLine) triggerSync();
   }
 
-  async function deleteSet(setId: string) {
-    await db.workoutSets.delete(setId);
+  async function deleteSet(localId: string) {
+    await db.workoutSets.delete(localId);
   }
 
   async function finishWorkout() {
@@ -250,7 +250,7 @@ export function ActiveWorkoutPage() {
 
             {/* Logged sets */}
             {activeSets.map((s, i) => (
-              <div key={s.id} className="set-row logged">
+              <div key={s.localId} className="set-row logged">
                 <div className="set-num">{i + 1}</div>
                 <div className="set-cell">
                   <span className="set-logged-value">{s.weight}</span>
@@ -267,7 +267,7 @@ export function ActiveWorkoutPage() {
                       cursor: "pointer",
                       padding: "4px",
                     }}
-                    onClick={() => deleteSet(s.id)}
+                    onClick={() => deleteSet(s.localId)}
                     title="Delete set"
                   >
                     <TrashIcon />
@@ -372,7 +372,7 @@ export function ActiveWorkoutPage() {
             ) : (
               filteredExercises.map((ex) => (
                 <div
-                  key={ex.id}
+                  key={ex.localId}
                   className="exercise-option"
                   onClick={() => selectExercise(ex)}
                 >

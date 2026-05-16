@@ -64,7 +64,7 @@ export function HistoryPage() {
           <div key={month} className="month-group">
             <div className="month-heading">{month}</div>
             {monthWorkouts.map((w) => {
-              const sets = getWorkoutSets(w.id);
+              const sets = getWorkoutSets(w.localId);
               const vol = calcVolume(sets);
               const duration = formatDuration(
                 w.startedAt,
@@ -73,9 +73,9 @@ export function HistoryPage() {
               );
               return (
                 <div
-                  key={w.id}
+                  key={w.localId}
                   className="workout-card"
-                  onClick={() => navigate(`/workout/${w.id}`)}
+                  onClick={() => navigate(`/workout/${w.localId}`)}
                 >
                   <div className="workout-card-header">
                     <div>
