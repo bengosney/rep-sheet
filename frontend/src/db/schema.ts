@@ -1,7 +1,8 @@
 import Dexie, { type EntityTable } from "dexie";
 
 export interface Exercise {
-  id: number; // API integer ID (authoritative)
+  localId: string; // local UUID (primary key)
+  id: number | null; // API integer ID (authoritative)
   name: string;
   primaryMuscles: string[];
   secondaryMuscles: string[];
@@ -9,8 +10,8 @@ export interface Exercise {
 }
 
 export interface Workout {
-  id: string; // local UUID
-  remoteId: number | null; // API integer ID after sync
+  localId: string; // local UUID (primary key)
+  id: number | null; // API integer ID after sync
   name: string; // local-only label
   startedAt: string; // ISO timestamp
   completedAt: string | null;
@@ -19,8 +20,8 @@ export interface Workout {
 }
 
 export interface WorkoutSet {
-  id: string; // local UUID
-  remoteId: number | null; // API integer ID after sync
+  localId: string; // local UUID (primary key)
+  id: number | null; // API integer ID after sync
   workoutId: string; // local workout UUID
   exerciseId: number; // API exercise integer ID
   reps: number;
@@ -31,15 +32,15 @@ export interface WorkoutSet {
 }
 
 const db = new Dexie("RepSheet") as Dexie & {
-  exercises: EntityTable<Exercise, "id">;
-  workouts: EntityTable<Workout, "id">;
-  workoutSets: EntityTable<WorkoutSet, "id">;
+  exercises: EntityTable<Exercise, "localId">;
+  workouts: EntityTable<Workout, "localId">;
+  workoutSets: EntityTable<WorkoutSet, "localId">;
 };
 
 db.version(1).stores({
-  exercises: "id, name, updatedAt",
-  workouts: "id, remoteId, startedAt, syncStatus",
-  workoutSets: "id, remoteId, workoutId, exerciseId, syncStatus",
+  exercises: "localId, id, name, updatedAt",
+  workouts: "localId, id, startedAt, syncStatus",
+  workoutSets: "localId, id, workoutId, exerciseId, syncStatus",
 });
 
 export { db };
