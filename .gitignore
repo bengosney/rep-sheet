@@ -5,6 +5,9 @@
 .direnv
 .envrc
 
+### Vite ###
+.vite/
+
 ### Node ###
 # Logs
 logs
