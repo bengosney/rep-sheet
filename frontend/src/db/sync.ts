@@ -6,19 +6,16 @@ import client from "@/api/client";
 export async function pullExercises(): Promise<void> {
   const { data } = await client.GET("/api/exercises/");
   if (!data) return;
-  const now = new Date().toISOString();
-
   const existing = await db.exercises.toArray();
   const byRemoteId = new Map(existing.map((e) => [e.id, e.localId]));
 
   await db.exercises.bulkPut(
     data.map((e) => ({
       localId: byRemoteId.get(e.id) ?? crypto.randomUUID(),
+      ...e,
       id: e.id,
-      name: e.name,
-      primaryMuscles: e.primary_muscles.map((m) => m.name),
-      secondaryMuscles: e.secondary_muscles.map((m) => m.name),
-      updatedAt: now,
+      syncStatus: "synced" as const,
+      deletedAt: null,
     })),
   );
 }
@@ -32,13 +29,10 @@ export async function pullWorkouts(): Promise<void> {
     const localWorkoutId = existing?.localId ?? crypto.randomUUID();
 
     if (!existing) {
-      const now = new Date().toISOString();
       await db.workouts.put({
+        ...rw,
         localId: localWorkoutId,
         id: rw.id,
-        name: "",
-        startedAt: now,
-        completedAt: now,
         syncStatus: "synced",
         deletedAt: null,
       });
@@ -56,12 +50,11 @@ export async function pullWorkouts(): Promise<void> {
 
       if (!existingSet) {
         await db.workoutSets.put({
+          ...rs,
           localId: crypto.randomUUID(),
           id: rs.id,
           workoutId: localWorkoutId,
           exerciseId: rs.exercise.id,
-          reps: rs.reps,
-          weight: rs.weight,
           order: i,
           syncStatus: "synced",
           deletedAt: null,
@@ -122,7 +115,6 @@ export async function pushPendingWorkouts(): Promise<void> {
 
   for (const workout of pending) {
     if (workout.id !== null) {
-      // Local change on already-synced workout — no PUT endpoint, just mark synced
       await db.workouts.update(workout.localId, { syncStatus: "synced" });
       continue;
     }
@@ -144,10 +136,9 @@ export async function pushPendingSets(): Promise<void> {
 
   for (const set of pending) {
     const workout = await db.workouts.get(set.workoutId);
-    if (workout?.id == null) continue; // workout not synced yet
+    if (workout?.id == null) continue;
 
     if (set.id !== null) {
-      // Update existing
       const { error } = await client.PUT(
         "/api/workouts/{workout_id}/sets/{id}/",
         {
@@ -159,11 +150,9 @@ export async function pushPendingSets(): Promise<void> {
           },
         },
       );
-      if (!error) {
+      if (!error)
         await db.workoutSets.update(set.localId, { syncStatus: "synced" });
-      }
     } else {
-      // Create new
       const { data } = await client.POST("/api/workouts/{workout_id}/sets/", {
         params: { path: { workout_id: workout.id } },
         body: {
@@ -172,12 +161,11 @@ export async function pushPendingSets(): Promise<void> {
           weight: set.weight,
         },
       });
-      if (data) {
+      if (data)
         await db.workoutSets.update(set.localId, {
           id: data.id,
           syncStatus: "synced",
         });
-      }
     }
   }
 }

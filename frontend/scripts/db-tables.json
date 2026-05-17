@@ -1,0 +1,11 @@
+{
+  "ExerciseSchema": {},
+  "WorkoutSchema": {},
+  "WorkoutSetSchema": {
+    "extras": {
+      "workoutId": "string",
+      "exerciseId": "number",
+      "order": "number"
+    }
+  }
+}

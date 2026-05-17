@@ -38,8 +38,8 @@ export function ExercisesPage() {
   // Derive filter chips from unique muscle group names
   const allMuscles = new Set<string>();
   for (const ex of exercises) {
-    for (const m of ex.primaryMuscles) {
-      allMuscles.add(m.toUpperCase());
+    for (const m of ex.primary_muscles) {
+      allMuscles.add(m.name.toUpperCase());
     }
   }
   const filters = ["ALL", ...Array.from(allMuscles).sort()];
@@ -48,8 +48,8 @@ export function ExercisesPage() {
     const matchesSearch = ex.name.toLowerCase().includes(search.toLowerCase());
     const matchesFilter =
       activeFilter === "ALL" ||
-      ex.primaryMuscles.some((m) => m.toUpperCase() === activeFilter) ||
-      ex.secondaryMuscles.some((m) => m.toUpperCase() === activeFilter);
+      ex.primary_muscles.some((m) => m.name.toUpperCase() === activeFilter) ||
+      ex.secondary_muscles.some((m) => m.name.toUpperCase() === activeFilter);
     return matchesSearch && matchesFilter;
   });
 
@@ -88,18 +88,18 @@ export function ExercisesPage() {
         <EmptyState>No exercises match your search.</EmptyState>
       ) : (
         filtered.map((ex) => (
-          <div key={ex.id} className="exercise-card">
+          <div key={ex.localId} className="exercise-card">
             <div className="exercise-thumbnail">
-              {getMuscleEmoji(ex.primaryMuscles)}
+              {getMuscleEmoji(ex.primary_muscles.map((m) => m.name))}
             </div>
             <div className="exercise-info">
               <div className="exercise-name">{ex.name}</div>
               <div className="exercise-muscles">
-                {ex.primaryMuscles.join(" • ")}
+                {ex.primary_muscles.map((m) => m.name).join(" • ")}
               </div>
-              {ex.secondaryMuscles.length > 0 && (
+              {ex.secondary_muscles.length > 0 && (
                 <div className="exercise-tag">
-                  +{ex.secondaryMuscles.length} secondary
+                  +{ex.secondary_muscles.length} secondary
                 </div>
               )}
             </div>

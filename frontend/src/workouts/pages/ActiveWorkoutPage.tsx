@@ -1,7 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
-import { db, type Exercise, type WorkoutSet } from "@/db/schema";
+import {
+  db,
+  type Exercise,
+  type WorkoutSet,
+  type ApiWorkoutSet,
+} from "@/db/schema";
 import { useSync } from "@/hooks/useSync";
 import {
   BackArrowIcon,
@@ -12,23 +17,6 @@ import {
 import { SearchBar } from "@/components/SearchBar";
 import { Modal } from "@/components/Modal";
 import { EmptyState } from "@/components/EmptyState";
-
-function useElapsed(startedAt: string): string {
-  const [elapsed, setElapsed] = useState(0);
-  useEffect(() => {
-    const start = new Date(startedAt).getTime();
-    const tick = () => setElapsed(Math.floor((Date.now() - start) / 1000));
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
-  }, [startedAt]);
-  const h = Math.floor(elapsed / 3600);
-  const m = Math.floor((elapsed % 3600) / 60);
-  const s = elapsed % 60;
-  if (h > 0)
-    return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-}
 
 type SetInputState = { weight: string; reps: string };
 
@@ -63,7 +51,6 @@ export function ActiveWorkoutPage() {
   });
   const [showExercisePicker, setShowExercisePicker] = useState(false);
   const [exerciseSearch, setExerciseSearch] = useState("");
-  const elapsedStr = useElapsed(workout?.startedAt ?? new Date().toISOString());
 
   // Group sets by exercise
   const setsByExercise = new Map<number, WorkoutSet[]>();
@@ -73,8 +60,6 @@ export function ActiveWorkoutPage() {
   }
 
   const exerciseIds = Array.from(setsByExercise.keys());
-
-  // Default to first exercise when none selected
   const activeExerciseId =
     selectedExerciseId !== null ? selectedExerciseId : (exerciseIds[0] ?? null);
 
@@ -86,7 +71,6 @@ export function ActiveWorkoutPage() {
     activeExerciseId !== null
       ? (setsByExercise.get(activeExerciseId) ?? [])
       : [];
-  // For progress bar: show sets logged out of an estimated total (activeSets + 1)
   const progressTotal = Math.max(activeSets.length + 1, 3);
 
   async function logSet() {
@@ -95,20 +79,19 @@ export function ActiveWorkoutPage() {
     const reps = parseInt(inputState.reps, 10);
     if (isNaN(weight) || isNaN(reps) || reps <= 0) return;
 
-    const setId = crypto.randomUUID();
-    const order = activeSets.length;
+    const exercise = exerciseMap.get(activeExerciseId);
     await db.workoutSets.add({
-      localId: setId,
+      localId: crypto.randomUUID(),
       id: null,
       workoutId: id,
       exerciseId: activeExerciseId,
+      exercise: exercise! as unknown as ApiWorkoutSet["exercise"],
       reps,
       weight,
-      order,
+      order: activeSets.length,
       syncStatus: "pending",
       deletedAt: null,
     });
-    // Pre-fill next set with same values
     if (navigator.onLine) triggerSync();
   }
 
@@ -118,25 +101,20 @@ export function ActiveWorkoutPage() {
 
   async function finishWorkout() {
     if (!id) return;
-    const now = new Date().toISOString();
-    await db.workouts.update(id, { completedAt: now, syncStatus: "pending" });
+    await db.workouts.update(id, { syncStatus: "pending" });
     if (navigator.onLine) triggerSync();
     navigate("/history");
   }
 
   function selectExercise(ex: Exercise) {
     setSelectedExerciseId(ex.id);
-    if (!setsByExercise.has(ex.id)) {
-      setInputState({ weight: "", reps: "" });
-    } else {
-      const exSets = setsByExercise.get(ex.id) ?? [];
-      const last = exSets[exSets.length - 1];
-      setInputState(
-        last
-          ? { weight: String(last.weight), reps: String(last.reps) }
-          : { weight: "", reps: "" },
-      );
-    }
+    const exSets = ex.id !== null ? (setsByExercise.get(ex.id) ?? []) : [];
+    const last = exSets[exSets.length - 1];
+    setInputState(
+      last
+        ? { weight: String(last.weight), reps: String(last.reps) }
+        : { weight: "", reps: "" },
+    );
     setShowExercisePicker(false);
   }
 
@@ -148,16 +126,14 @@ export function ActiveWorkoutPage() {
 
   const currentExercise =
     activeExerciseId !== null ? exerciseMap.get(activeExerciseId) : null;
-
-  // Next exercise in list
   const currentIdx = exerciseIds.indexOf(activeExerciseId ?? -1);
-  const nextExerciseId = exerciseIds[currentIdx + 1];
   const nextExercise =
-    nextExerciseId !== undefined ? exerciseMap.get(nextExerciseId) : null;
+    exerciseIds[currentIdx + 1] !== undefined
+      ? exerciseMap.get(exerciseIds[currentIdx + 1]!)
+      : null;
 
   return (
     <div style={{ background: "var(--bg)", minHeight: "100vh" }}>
-      {/* Header */}
       <header className="active-header">
         <div className="active-header-left">
           <button className="active-header-back" onClick={() => navigate(-1)}>
@@ -166,35 +142,28 @@ export function ActiveWorkoutPage() {
           <div>
             <div className="active-header-label">Active Session</div>
             <div className="active-header-name">
-              {workout.name ||
-                new Date(workout.startedAt).toLocaleDateString("en-US", {
-                  weekday: "long",
-                })}
+              Workout #{workout.id ?? "..."}
             </div>
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <span className="active-header-timer">{elapsedStr}</span>
-          <button
-            style={{
-              background: "none",
-              border: "none",
-              color: "var(--text-muted)",
-              cursor: "pointer",
-              fontSize: "20px",
-              lineHeight: 1,
-              padding: "4px",
-            }}
-            onClick={finishWorkout}
-            title="Finish workout"
-          >
-            ✓
-          </button>
-        </div>
+        <button
+          style={{
+            background: "none",
+            border: "none",
+            color: "var(--text-muted)",
+            cursor: "pointer",
+            fontSize: "20px",
+            lineHeight: 1,
+            padding: "4px",
+          }}
+          onClick={finishWorkout}
+          title="Finish workout"
+        >
+          ✓
+        </button>
       </header>
 
       <div className="active-page">
-        {/* Progress overview */}
         <div className="progress-section">
           <div className="progress-label">
             <span className="progress-text">Progress</span>
@@ -212,7 +181,6 @@ export function ActiveWorkoutPage() {
           </div>
         </div>
 
-        {/* Current exercise block */}
         <div className="exercise-block">
           <div
             style={{
@@ -239,7 +207,6 @@ export function ActiveWorkoutPage() {
             </button>
           </div>
 
-          {/* Set table */}
           <div className="set-table">
             <div className="set-table-header">
               <div className="set-table-col">SET</div>
@@ -248,7 +215,6 @@ export function ActiveWorkoutPage() {
               <div className="set-table-col" />
             </div>
 
-            {/* Logged sets */}
             {activeSets.map((s, i) => (
               <div key={s.localId} className="set-row logged">
                 <div className="set-num">{i + 1}</div>
@@ -276,7 +242,6 @@ export function ActiveWorkoutPage() {
               </div>
             ))}
 
-            {/* Active input row */}
             <div className="set-row active">
               <div className="set-num" style={{ color: "var(--accent)" }}>
                 {activeSets.length + 1}
@@ -314,7 +279,6 @@ export function ActiveWorkoutPage() {
             </div>
           </div>
 
-          {/* Add set / change exercise */}
           <button
             className="add-set-btn"
             onClick={() => setShowExercisePicker(true)}
@@ -324,7 +288,6 @@ export function ActiveWorkoutPage() {
           </button>
         </div>
 
-        {/* Up next */}
         {nextExercise && (
           <div className="up-next-section">
             <div className="up-next-label">Up Next</div>
@@ -333,20 +296,18 @@ export function ActiveWorkoutPage() {
               <div>
                 <div className="up-next-name">{nextExercise.name}</div>
                 <div className="up-next-meta">
-                  {nextExercise.primaryMuscles.join(" • ")}
+                  {nextExercise.primary_muscles.map((m) => m.name).join(" • ")}
                 </div>
               </div>
             </div>
           </div>
         )}
 
-        {/* Finish workout */}
         <button className="finish-btn" onClick={finishWorkout}>
           FINISH WORKOUT
         </button>
       </div>
 
-      {/* Exercise picker */}
       {showExercisePicker && (
         <Modal
           title="Select Exercise"
@@ -379,7 +340,7 @@ export function ActiveWorkoutPage() {
                   <div>
                     <div className="exercise-option-name">{ex.name}</div>
                     <div className="exercise-option-muscles">
-                      {ex.primaryMuscles.join(" • ")}
+                      {ex.primary_muscles.map((m) => m.name).join(" • ")}
                     </div>
                   </div>
                 </div>
