@@ -4,6 +4,7 @@
 
 BACKEND_DIR:=backend
 FRONTEND_DIR:=frontend
+ARTIFACTS_DIR:=artifacts
 
 REQS=$(shell python -c "import tomllib; print(' '.join(f'$(BACKEND_DIR)/requirements.{k}.txt' for k in tomllib.load(open('$(BACKEND_DIR)/pyproject.toml', 'rb')).get('project', {}).get('optional-dependencies', {}).keys()))")
 
@@ -30,8 +31,8 @@ help: ## Display this help
 	$(PRE_COMMIT_PATH) autoupdate
 	@touch $@
 
-$(BACKEND_DIR):
-	@mkdir -p $(BACKEND_DIR)
+$(BACKEND_DIR) $(ARTIFACTS_DIR) $(FRONTEND_DIR):
+	@mkdir -p $@
 	@touch $@
 
 $(BACKEND_DIR)/pyproject.toml: | $(BACKEND_DIR) $(UV_PATH)
@@ -74,9 +75,6 @@ $(UV_PATH):
 $(PRE_COMMIT_PATH): $(UV_PATH) $(VENV_PATH)
 	@echo "Error: prek is not installed. Install it `uv tool install prek`" && false
 
-$(FRONTEND_DIR):
-	@mkdir -p $(FRONTEND_DIR)
-
 $(NODE_MODULES): $(FRONTEND_DIR)/package.json | $(FRONTEND_DIR)
 	cd $(FRONTEND_DIR) && npm install
 	@touch $@
@@ -89,6 +87,7 @@ clean: ## Remove all build files
 	rm -rf $(BACKEND_DIR)/.pytest_cache
 	rm -f $(BACKEND_DIR)/.testmondata
 	rm -rf $(FRONTEND_DIR)/dist
+	rm -rf $(ARTIFACTS_DIR)/*
 
 $(PIP_INSTALLED): $(BACKEND_DIR)/requirements.txt $(REQS) | $(VENV_PATH)
 	$(UV_PATH) pip sync --python $(VENV_PATH)/bin/python $^
@@ -98,3 +97,11 @@ install: $(PIP_INSTALLED) $(NODE_MODULES) ## Install all requirements (default)
 
 dev: install ## Run backend and frontend dev servers
 	honcho start
+
+$(ARTIFACTS_DIR)/schema.yaml: | $(ARTIFACTS_DIR)
+	python $(BACKEND_DIR)/manage.py dmr_export_schema --format yaml -v 3 workouts.urls:schema > $@
+
+$(FRONTEND_DIR)/src/lib/api/v1.d.ts: $(ARTIFACTS_DIR)/schema.yaml | $(FRONTEND_DIR)
+	cd $(FRONTEND_DIR) && npx openapi-typescript ../$< -o ../$@
+
+schema: $(FRONTEND_DIR)/src/lib/api/v1.d.ts
