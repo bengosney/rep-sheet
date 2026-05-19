@@ -76,7 +76,7 @@ $(PRE_COMMIT_PATH): $(UV_PATH) $(VENV_PATH)
 	@echo "Error: prek is not installed. Install it `uv tool install prek`" && false
 
 $(NODE_MODULES): $(FRONTEND_DIR)/package.json | $(FRONTEND_DIR)
-	cd $(FRONTEND_DIR) && npm install
+	cd $(FRONTEND_DIR) && npm install --legacy-peer-deps
 	@touch $@
 
 init: .envrc $(UV_PATH) $(BACKEND_DIR)/requirements.txt $(BACKEND_DIR)/requirements.dev.txt .git/hooks/pre-commit $(NODE_MODULES) ## Initalise a enviroment
