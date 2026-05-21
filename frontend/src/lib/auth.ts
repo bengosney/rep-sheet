@@ -25,7 +25,7 @@ export function clearTokens(): void {
 }
 
 export function isAuthenticated(): boolean {
-  return getAccessToken() !== null;
+  return getRefreshToken() !== null;
 }
 
 const authClient = createClient<paths>({ baseUrl: "http://localhost:8000/" });
