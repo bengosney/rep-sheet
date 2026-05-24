@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type { FetchResponse } from "openapi-fetch";
 import { useClient } from "../../lib/client";
 import type { paths } from "../../lib/api/v1";
+import { ListBox } from "../../components/ui/ListBox";
 
 type ExercisesResponse = FetchResponse<
   paths["/api/exercises/"]["get"],
@@ -26,11 +27,9 @@ function HelloWorld() {
   return (
     <>
       <h1>Hello World</h1>
-      <ul>
-        {res?.data?.map((e) => (
-          <li key={e.id}>{e.name}</li>
-        ))}
-      </ul>
+      {res?.data && (
+        <ListBox options={res.data.map((e) => ({ id: e.id, value: e.name }))} />
+      )}
     </>
   );
 }
