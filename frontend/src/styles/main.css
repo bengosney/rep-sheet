@@ -1,1 +1,81 @@
 @import "tailwindcss";
+@plugin "daisyui";
+@plugin "daisyui/theme" {
+  name: "rep-sheet";
+  default: true;
+  prefersdark: true;
+  color-scheme: dark;
+
+  --color-base-100: #131313;
+  --color-base-200: #1c1b1b;
+  --color-base-300: #201f1f;
+  --color-base-content: #e5e2e1;
+  --color-primary: #c3f400;
+  --color-primary-content: #283500;
+  --color-secondary: #ff5e07;
+  --color-secondary-content: #531900;
+  --color-accent: #abd600;
+  --color-accent-content: #283500;
+  --color-neutral: #353534;
+  --color-neutral-content: #e5e2e1;
+  --color-info: oklch(70% 0.2 220);
+  --color-info-content: oklch(98% 0.01 220);
+  --color-success: oklch(65% 0.25 140);
+  --color-success-content: oklch(98% 0.01 140);
+  --color-warning: oklch(80% 0.25 80);
+  --color-warning-content: oklch(20% 0.05 80);
+  --color-error: #ffb4ab;
+  --color-error-content: #690005;
+
+  --radius-selector: 9999px;
+  --radius-field: 0.375rem;
+  --radius-box: 0.5rem;
+
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: "Geist", sans-serif;
+
+  --text-display-lg: 48px;
+  --text-display-lg--line-height: 1.1;
+  --text-display-lg--letter-spacing: -0.04em;
+  --text-display-lg--font-weight: 800;
+
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 1.2;
+  --text-headline-md--letter-spacing: -0.02em;
+  --text-headline-md--font-weight: 700;
+
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 1.5;
+
+  --text-body-md: 16px;
+  --text-body-md--line-height: 1.5;
+
+  --text-data-mono: 20px;
+  --text-data-mono--line-height: 1;
+  --text-data-mono--letter-spacing: 0.05em;
+  --text-data-mono--font-weight: 600;
+
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 1;
+  --text-label-sm--letter-spacing: 0.1em;
+  --text-label-sm--font-weight: 700;
+}
+
+html {
+  scrollbar-gutter: stable;
+  background-color: var(--color-base-100);
+  color: var(--color-base-content);
+  box-sizing: border-box;
+  min-height: 100vh;
+}
+
+body {
+  padding: 1rem;
+}
