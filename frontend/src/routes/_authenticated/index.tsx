@@ -1,34 +1,29 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import type { FetchResponse } from "openapi-fetch";
 import { useClient } from "../../lib/client";
-import type { paths } from "../../lib/api/v1";
 import { ListBox } from "../../components/ui/ListBox";
-
-type ExercisesResponse = FetchResponse<
-  paths["/api/exercises/"]["get"],
-  Record<string, never>,
-  "application/json"
->;
+import { useDB } from "../../lib/db";
+import { syncExercises } from "../../lib/sync";
+import { useLiveQuery } from "dexie-react-hooks";
 
 function HelloWorld() {
   const client = useClient();
-
-  const [res, setRes] = useState<ExercisesResponse | null>(null);
+  const db = useDB();
+  const exercises = useLiveQuery(async () => {
+    return await db.exercises.toArray();
+  });
 
   useEffect(() => {
-    async function fetchExercises() {
-      const res = await client.GET("/api/exercises/");
-      setRes(res);
-    }
-    fetchExercises();
+    syncExercises(client, db);
   }, []);
 
   return (
     <>
       <h1>Hello World</h1>
-      {res?.data && (
-        <ListBox options={res.data.map((e) => ({ id: e.id, value: e.name }))} />
+      {exercises && (
+        <ListBox
+          options={exercises.map((e) => ({ id: e.internalId, value: e.name }))}
+        />
       )}
     </>
   );

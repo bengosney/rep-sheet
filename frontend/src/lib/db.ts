@@ -19,8 +19,8 @@ function dexieIndexes<T>() {
 }
 
 const baseSyncIndexes = dexieIndexes<BaseSyncSchema>()([
-  "id",
   "++internalId",
+  "id",
   "synced",
 ]);
 
@@ -42,6 +42,8 @@ export const db = new Dexie("RepSheetDatabase") as Dexie & {
   workoutSets: SyncTable<WorkoutSet>;
 };
 
+export type DB = typeof db;
+
 db.version(1).stores({
   exercises: [...baseSyncIndexes].join(","),
   muscles: [...baseSyncIndexes].join(","),
@@ -49,3 +51,5 @@ db.version(1).stores({
   workouts: [...baseSyncIndexes].join(","),
   workoutSets: [...baseSyncIndexes].join(","),
 });
+
+export const useDB = (): DB => db;
