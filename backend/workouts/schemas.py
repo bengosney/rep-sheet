@@ -121,6 +121,7 @@ class WorkoutSetSchema:
     exercise: ExerciseSchema
     reps: int
     weight: float
+    workout_id: int
 
 
 @attrs.define
