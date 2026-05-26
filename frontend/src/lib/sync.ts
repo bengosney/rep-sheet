@@ -28,6 +28,32 @@ export const syncExercises = async (
 ): Promise<void> => {
   const { data, error } = await apiClient.GET("/api/exercises/");
   if (error || !data) return;
+  await sync(data, db, db.exercises);
+};
 
-  sync(data, db, db.exercises);
+export const syncMuscles = async (
+  apiClient: ApiClient,
+  db: DB,
+): Promise<void> => {
+  const { data, error } = await apiClient.GET("/api/muscles/");
+  if (error || !data) return;
+  await sync(data, db, db.muscles);
+};
+
+export const syncMuscleGroups = async (
+  apiClient: ApiClient,
+  db: DB,
+): Promise<void> => {
+  const { data, error } = await apiClient.GET("/api/muscle-groups/");
+  if (error || !data) return;
+  await sync(data, db, db.muscleGroups);
+};
+
+export const syncWorkouts = async (
+  apiClient: ApiClient,
+  db: DB,
+): Promise<void> => {
+  const { data, error } = await apiClient.GET("/api/workouts/");
+  if (error || !data) return;
+  await sync(data, db, db.workouts);
 };
