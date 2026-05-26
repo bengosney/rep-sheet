@@ -1,20 +1,17 @@
+import type { Table } from "dexie";
 import type { Client as ApiClient } from "./client";
 import type { DB } from "./db";
 
-export const syncExercises = async (
-  apiClient: ApiClient,
-  db: DB,
-): Promise<void> => {
-  const { data, error } = await apiClient.GET("/api/exercises/");
-  if (error || !data) return;
+type DataRow = { id: number } & Record<string, unknown>;
 
-  await db.transaction("rw", db.exercises, async () => {
-    const existing = await db.exercises.toArray();
+const sync = async (data: DataRow[], db: DB, table: Table) => {
+  await db.transaction("rw", table, async () => {
+    const existing = await table.toArray();
     const existingById = new Map(
       existing.filter((e) => e.id != null).map((e) => [e.id, e]),
     );
 
-    await db.exercises.bulkPut(
+    await table.bulkPut(
       data.map(({ id, ...rest }) => ({
         ...rest,
         id,
@@ -23,4 +20,14 @@ export const syncExercises = async (
       })),
     );
   });
+};
+
+export const syncExercises = async (
+  apiClient: ApiClient,
+  db: DB,
+): Promise<void> => {
+  const { data, error } = await apiClient.GET("/api/exercises/");
+  if (error || !data) return;
+
+  sync(data, db, db.exercises);
 };
