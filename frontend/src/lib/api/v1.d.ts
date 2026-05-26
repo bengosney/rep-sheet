@@ -342,6 +342,7 @@ export interface components {
             exercise: components["schemas"]["ExerciseSchema"];
             reps: number;
             weight: number;
+            workout_id: number;
         };
         /** WorkoutSetWriteSchema */
         WorkoutSetWriteSchema: {
