@@ -1,34 +1,39 @@
-import { useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useClient } from "../../lib/client";
-import { ListBox } from "../../components/ui/ListBox";
-import { useDB } from "../../lib/db";
-import { syncExercises } from "../../lib/sync";
-import { useLiveQuery } from "dexie-react-hooks";
+import { DashboardLayout } from "../../components/ui/Layout";
+import {
+  SummaryBento,
+  WeeklyOutputChart,
+} from "../../components/dashboard/SummaryComponents";
+import { RecentActivity } from "../../components/dashboard/RecentActivity";
 
-function HelloWorld() {
-  const client = useClient();
-  const db = useDB();
-  const exercises = useLiveQuery(async () => {
-    return await db.exercises.toArray();
-  });
-
-  useEffect(() => {
-    syncExercises(client, db);
-  }, []);
-
+function Dashboard() {
   return (
-    <>
-      <h1>Hello World</h1>
-      {exercises && (
-        <ListBox
-          options={exercises.map((e) => ({ id: e.internalId, value: e.name }))}
-        />
-      )}
-    </>
+    <DashboardLayout>
+      {/* Weekly Summary Bento */}
+      <SummaryBento />
+
+      {/* Start New Session CTA */}
+      <section>
+        <button className="w-full bg-primary-fixed text-on-primary-fixed font-headline-md text-headline-md uppercase tracking-tight py-4 px-6 rounded-xl flex items-center justify-between active:scale-95 transition-all shadow-[0_0_15px_rgba(195,244,0,0.2)] hover:shadow-[0_0_25px_rgba(195,244,0,0.4)] cursor-pointer">
+          <span>Start New Session</span>
+          <span
+            className="material-symbols-outlined text-3xl"
+            style={{ fontVariationSettings: "'FILL' 1" }}
+          >
+            play_arrow
+          </span>
+        </button>
+      </section>
+
+      {/* Volume Chart Area */}
+      <WeeklyOutputChart />
+
+      {/* Recent Activity List */}
+      <RecentActivity />
+    </DashboardLayout>
   );
 }
 
 export const Route = createFileRoute("/_authenticated/")({
-  component: HelloWorld,
+  component: Dashboard,
 });
