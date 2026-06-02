@@ -17,8 +17,8 @@ export default defineConfig({
         name: "Rep Sheet",
         short_name: "Rep Sheet",
         description: "Track your workouts",
-        theme_color: "#6366f1",
-        background_color: "#ffffff",
+        theme_color: "#c3f400",
+        background_color: "#131313",
         display: "standalone",
         icons: [
           {
