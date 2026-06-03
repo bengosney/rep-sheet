@@ -1,9 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { DashboardLayout } from "../../components/ui/Layout";
-import {
-  SummaryBento,
-  WeeklyOutputChart,
-} from "../../components/dashboard/SummaryComponents";
+import { SummaryBento } from "../../components/dashboard/SummaryComponents";
+import { WeeklyOutputChart } from "../../components/dashboard/WeeklyOutputChart";
 import { RecentActivity } from "../../components/dashboard/RecentActivity";
 
 function Dashboard() {
