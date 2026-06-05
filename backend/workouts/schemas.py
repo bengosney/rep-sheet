@@ -1,3 +1,5 @@
+import datetime
+
 import attrs
 
 # Muscle schemas
@@ -127,4 +129,5 @@ class WorkoutSetSchema:
 @attrs.define
 class WorkoutSchema:
     id: int
+    created: datetime.datetime
     sets: list[WorkoutSetSchema]

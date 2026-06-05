@@ -334,6 +334,7 @@ export interface components {
         /** WorkoutSchema */
         WorkoutSchema: {
             id: number;
+            created: string;
             sets: components["schemas"]["WorkoutSetSchema"][];
         };
         /** WorkoutSetSchema */
