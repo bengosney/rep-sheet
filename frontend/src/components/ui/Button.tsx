@@ -27,7 +27,7 @@ export function Button({ children, icon, className, ...props }: ButtonProps) {
   return (
     <button
       className={clsx(
-        "w-full bg-primary-fixed text-on-primary-fixed font-headline-md text-headline-md uppercase tracking-tight py-4 px-6 rounded-xl flex items-center justify-between active:scale-95 transition-all shadow-[0_0_15px_rgba(195,244,0,0.2)] hover:shadow-[0_0_25px_rgba(195,244,0,0.4)] cursor-pointer",
+        "w-full bg-primary-fixed text-on-primary-fixed font-headline-md text-headline-md uppercase tracking-tight py-4 px-6 rounded-xl flex items-center justify-between active:scale-95 transition-all shadow-[0_0_15px_rgba(195,244,0,0.2)] hover:shadow-[0_0_25px_rgba(195,244,0,0.4)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none disabled:active:scale-100",
         className,
       )}
       {...props}
