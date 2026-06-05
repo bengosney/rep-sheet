@@ -2,7 +2,7 @@ import React from "react";
 import { Card } from "../ui/Card";
 
 interface SessionsCardOpts {
-  count: number;
+  count: number | null;
   days?: number;
 }
 
@@ -11,7 +11,7 @@ export const SessionsCard: React.FC<SessionsCardOpts> = ({
   days = 7,
 }) => {
   return (
-    <Card>
+    <Card loading={count === null}>
       <div className="flex items-center gap-2 mb-stack-md">
         <span className="material-symbols-outlined text-primary-fixed text-lg">
           fitness_center

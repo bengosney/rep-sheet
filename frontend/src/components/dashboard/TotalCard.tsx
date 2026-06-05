@@ -4,13 +4,13 @@ import { Card } from "../ui/Card";
 const numberFormatter = new Intl.NumberFormat();
 
 interface TotalCardOpts {
-  moved: number;
+  moved: number | null;
 }
 
 export const TotalCard: React.FC<TotalCardOpts> = ({ moved }) => {
-  const total = numberFormatter.format(moved);
+  const total = numberFormatter.format(moved || 0);
   return (
-    <Card>
+    <Card loading={moved === null}>
       <div className="flex items-center gap-2 mb-stack-md">
         <span className="material-symbols-outlined text-primary-fixed text-lg">
           monitoring
