@@ -104,4 +104,4 @@ $(ARTIFACTS_DIR)/schema.yaml: | $(ARTIFACTS_DIR)
 $(FRONTEND_DIR)/src/lib/api/v1.d.ts: $(ARTIFACTS_DIR)/schema.yaml | $(FRONTEND_DIR)
 	cd $(FRONTEND_DIR) && npx openapi-typescript ../$< -o ../$@
 
-schema: $(FRONTEND_DIR)/src/lib/api/v1.d.ts
+schema: $(FRONTEND_DIR)/src/lib/api/v1.d.ts ## Build the schema
