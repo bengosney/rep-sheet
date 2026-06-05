@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect, useRef } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { DashboardLayout } from "../../components/ui/Layout";
@@ -86,6 +86,14 @@ function Workout() {
           : Promise.resolve([] as WorkoutSet[]),
       [workoutInternalId],
     ) ?? [];
+
+  const navigate = useNavigate();
+
+  function handleFinish() {
+    sessionStorage.removeItem(SESSION_ID_KEY);
+    sessionStorage.removeItem(SESSION_START_KEY);
+    navigate({ to: "/" });
+  }
 
   const selectedExercise =
     exercises.find((e) => e.internalId === selectedExerciseInternalId) ?? null;
@@ -192,6 +200,10 @@ function Workout() {
             </Button>
           </div>
         </CardBase>
+
+        <Button icon="check" onClick={handleFinish}>
+          Finish Workout
+        </Button>
 
         {sets.length > 0 && (
           <section className="flex flex-col gap-2">
