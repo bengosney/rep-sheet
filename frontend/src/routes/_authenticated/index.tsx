@@ -3,6 +3,7 @@ import { DashboardLayout } from "../../components/ui/Layout";
 import { SummaryBento } from "../../components/dashboard/SummaryComponents";
 import { WeeklyOutputChart } from "../../components/dashboard/WeeklyOutputChart";
 import { RecentActivity } from "../../components/dashboard/RecentActivity";
+import { Button } from "../../components/ui/Button";
 
 function Dashboard() {
   return (
@@ -12,15 +13,7 @@ function Dashboard() {
 
       {/* Start New Session CTA */}
       <section>
-        <button className="w-full bg-primary-fixed text-on-primary-fixed font-headline-md text-headline-md uppercase tracking-tight py-4 px-6 rounded-xl flex items-center justify-between active:scale-95 transition-all shadow-[0_0_15px_rgba(195,244,0,0.2)] hover:shadow-[0_0_25px_rgba(195,244,0,0.4)] cursor-pointer">
-          <span>Start New Session</span>
-          <span
-            className="material-symbols-outlined text-3xl"
-            style={{ fontVariationSettings: "'FILL' 1" }}
-          >
-            play_arrow
-          </span>
-        </button>
+        <Button icon="play_arrow">Start New Session</Button>
       </section>
 
       {/* Volume Chart Area */}

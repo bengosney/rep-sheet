@@ -1,5 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "@tanstack/react-router";
+import { Button } from "./Button";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -31,9 +32,7 @@ export const DashboardLayout: React.FC<LayoutProps> = ({ children }) => {
             REP SHEET
           </h1>
         </div>
-        <button className="w-10 h-10 flex items-center justify-center text-primary-fixed dark:text-primary-fixed-dim hover:bg-surface-variant transition-colors rounded active:scale-95">
-          <span className="material-symbols-outlined">settings</span>
-        </button>
+        <Button icon="settings" />
       </header>
 
       <main className="px-margin-mobile pt-stack-lg pb-stack-lg flex flex-col gap-stack-lg max-w-2xl mx-auto">
