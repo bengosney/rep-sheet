@@ -12,6 +12,9 @@ function formatTime(seconds: number) {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
+const SESSION_ID_KEY = "workout_session_id";
+const SESSION_START_KEY = "workout_session_start";
+
 function Workout() {
   const [workoutInternalId, setWorkoutInternalId] = useState<number | null>(
     null,
@@ -25,18 +28,43 @@ function Workout() {
   const startRef = useRef<number>(0);
 
   useEffect(() => {
-    db.workouts
-      .add({
-        internalId: undefined as unknown as number,
-        synced: false,
-        created: new Date().toISOString(),
-        sets: [],
-      })
-      .then((id) => setWorkoutInternalId(id as number));
+    const storedId = sessionStorage.getItem(SESSION_ID_KEY);
+    const storedStart = sessionStorage.getItem(SESSION_START_KEY);
+
+    if (storedId && storedStart) {
+      const id = parseInt(storedId);
+      db.workouts.get(id).then((workout) => {
+        if (workout) {
+          startRef.current = parseInt(storedStart);
+          setWorkoutInternalId(id);
+        } else {
+          createWorkout();
+        }
+      });
+    } else {
+      createWorkout();
+    }
+
+    function createWorkout() {
+      const start = Date.now();
+      db.workouts
+        .add({
+          internalId: undefined as unknown as number,
+          synced: false,
+          created: new Date(start).toISOString(),
+          sets: [],
+        })
+        .then((id) => {
+          const numId = id as number;
+          sessionStorage.setItem(SESSION_ID_KEY, String(numId));
+          sessionStorage.setItem(SESSION_START_KEY, String(start));
+          startRef.current = start;
+          setWorkoutInternalId(numId);
+        });
+    }
   }, []);
 
   useEffect(() => {
-    startRef.current = Date.now();
     const iv = setInterval(
       () => setElapsed(Math.floor((Date.now() - startRef.current) / 1000)),
       1000,
