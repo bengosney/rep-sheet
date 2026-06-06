@@ -12,6 +12,19 @@ function formatTime(seconds: number) {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
+const sync = async () => {
+  if ("serviceWorker" in navigator) {
+    const reg = await navigator.serviceWorker.ready;
+    if ("sync" in reg) {
+      await (
+        reg as ServiceWorkerRegistration & {
+          sync: { register: (tag: string) => Promise<void> };
+        }
+      ).sync.register("push-workouts");
+    }
+  }
+};
+
 const SESSION_ID_KEY = "workout_session_id";
 const SESSION_START_KEY = "workout_session_start";
 
@@ -101,6 +114,9 @@ function Workout() {
   async function handleLogSet() {
     if (workoutInternalId == null || !selectedExercise || !selectedExercise.id)
       return;
+
+    await sync();
+
     await db.workoutSets.add({
       internalId: undefined as unknown as number,
       synced: false,

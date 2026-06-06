@@ -60,10 +60,7 @@ async function fetchWithAuth(
 }
 
 async function pushWorkouts(): Promise<void> {
-  const unsyncedWorkouts = await db.workouts
-    .where("synced")
-    .equals(0)
-    .toArray();
+  const unsyncedWorkouts = await db.workouts.filter((w) => !w.synced).toArray();
   for (const workout of unsyncedWorkouts) {
     if (workout.id == null) {
       const res = await fetchWithAuth("/api/workouts/", { method: "POST" });
@@ -76,7 +73,7 @@ async function pushWorkouts(): Promise<void> {
     }
   }
 
-  const unsyncedSets = await db.workoutSets.where("synced").equals(0).toArray();
+  const unsyncedSets = await db.workoutSets.filter((s) => !s.synced).toArray();
   for (const set of unsyncedSets) {
     const workout = await db.workouts.get({ internalId: set.workout_id });
     if (!workout?.id) continue;
