@@ -1,5 +1,6 @@
 import createClient from "openapi-fetch";
 import type { paths, components } from "./api/v1";
+import { setIDBToken, clearIDBTokens } from "./token-store";
 
 type Tokens = components["schemas"]["ObtainTokensResponse"];
 
@@ -17,11 +18,14 @@ export function getRefreshToken(): string | null {
 export function setTokens(tokens: Tokens): void {
   localStorage.setItem(ACCESS_TOKEN_KEY, tokens.access_token);
   localStorage.setItem(REFRESH_TOKEN_KEY, tokens.refresh_token);
+  void setIDBToken(ACCESS_TOKEN_KEY, tokens.access_token);
+  void setIDBToken(REFRESH_TOKEN_KEY, tokens.refresh_token);
 }
 
 export function clearTokens(): void {
   localStorage.removeItem(ACCESS_TOKEN_KEY);
   localStorage.removeItem(REFRESH_TOKEN_KEY);
+  void clearIDBTokens();
 }
 
 export function isAuthenticated(): boolean {
