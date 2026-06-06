@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect, useRef } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
-import { DashboardLayout } from "../../components/ui/Layout";
+import { Layout } from "../../components/ui/Layout";
 import { Button } from "../../components/ui/Button";
 import { CardBase } from "../../components/ui/Card";
 import { db, type WorkoutSet } from "../../lib/db";
@@ -132,7 +132,7 @@ function Workout() {
   }
 
   return (
-    <DashboardLayout>
+    <Layout>
       <div className="flex flex-col gap-6">
         <header className="flex items-start justify-between">
           <div>
@@ -239,7 +239,7 @@ function Workout() {
           </section>
         )}
       </div>
-    </DashboardLayout>
+    </Layout>
   );
 }
 

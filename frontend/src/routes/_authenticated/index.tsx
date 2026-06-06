@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { DashboardLayout } from "../../components/ui/Layout";
+import { Layout } from "../../components/ui/Layout";
 import { SummaryBento } from "../../components/dashboard/SummaryComponents";
 import { WeeklyOutputChart } from "../../components/dashboard/WeeklyOutputChart";
 import { RecentActivity } from "../../components/dashboard/RecentActivity";
@@ -9,7 +9,7 @@ function Dashboard() {
   const navigate = useNavigate();
 
   return (
-    <DashboardLayout>
+    <Layout>
       {/* Weekly Summary Bento */}
       <SummaryBento />
 
@@ -25,7 +25,7 @@ function Dashboard() {
 
       {/* Recent Activity List */}
       <RecentActivity />
-    </DashboardLayout>
+    </Layout>
   );
 }
 
