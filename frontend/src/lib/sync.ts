@@ -55,7 +55,12 @@ export const syncWorkouts = async (
 ): Promise<void> => {
   const { data, error } = await apiClient.GET("/api/workouts/");
   if (error || !data) return;
-  await sync(data, db, db.workouts);
+
+  await sync(
+    data.map(({ sets: _sets, ...rest }) => rest),
+    db,
+    db.workouts,
+  );
 };
 
 export const pushMuscleGroups = async (

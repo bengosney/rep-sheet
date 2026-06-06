@@ -65,7 +65,6 @@ function Workout() {
           internalId: undefined as unknown as number,
           synced: false,
           created: new Date(start).toISOString(),
-          sets: [],
         })
         .then((id) => {
           const numId = id as number;

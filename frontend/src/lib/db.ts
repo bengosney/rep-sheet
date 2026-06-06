@@ -31,7 +31,7 @@ type SyncTable<T extends BaseSyncSchema> = EntityTable<T, "internalId">;
 export type Exercise = Schema<OpenApiSchemas["ExerciseSchema"]>;
 export type Muscle = Schema<OpenApiSchemas["MuscleSchema"]>;
 export type MuscleGroup = Schema<OpenApiSchemas["MuscleGroupSchema"]>;
-export type Workout = Schema<OpenApiSchemas["WorkoutSchema"]>;
+export type Workout = Schema<Omit<OpenApiSchemas["WorkoutSchema"], "sets">>;
 export type WorkoutSet = Schema<OpenApiSchemas["WorkoutSetSchema"]>;
 
 export const db = new Dexie("RepSheetDatabase") as Dexie & {
