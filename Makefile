@@ -1,4 +1,4 @@
-.PHONY: help clean install init dev
+.PHONY: help clean install init dev preview
 .DEFAULT_GOAL := install
 .PRECIOUS: backend/requirements.%.txt
 
@@ -97,6 +97,10 @@ install: $(PIP_INSTALLED) $(NODE_MODULES) ## Install all requirements (default)
 
 dev: install ## Run backend and frontend dev servers
 	honcho start
+
+preview: install ## Build frontend and run backend + preview server
+	cd $(FRONTEND_DIR) && npm run build
+	honcho start -f Procfile.preview
 
 $(ARTIFACTS_DIR)/schema.yaml: | $(ARTIFACTS_DIR)
 	python $(BACKEND_DIR)/manage.py dmr_export_schema --format yaml -v 3 workouts.urls:schema > $@
