@@ -4,7 +4,7 @@ resource "dokku_app" "rep_sheet_api" {
   domains = ["api.${var.domain}"]
 
   config = {
-    DOKKU_APP_ROOT         = "backend"
+    APP_ROOT               = "backend"
     DJANGO_SETTINGS_MODULE = "rep_sheet.settings.production"
     ALLOWED_HOSTS          = "api.${var.domain}"
     BASE_URL               = "https://api.${var.domain}"
