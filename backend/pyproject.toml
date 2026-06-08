@@ -13,12 +13,15 @@ classifiers = [
   "Programming Language :: Python :: 3.14",
 ]
 dependencies = [
+  "dj-database-url",
   "django",
   "django-allauth",
   "django-cors-headers",
   "django-extensions",
   "django-mantle",
   "django-modern-rest[attrs,jwt,msgspec,openapi]",
+  "gunicorn",
+  "psycopg[binary]",
 ]
 optional-dependencies.dev = [
   "django-schematic",
