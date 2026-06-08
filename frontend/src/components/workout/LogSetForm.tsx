@@ -2,7 +2,6 @@ import { useState } from "react";
 import { CardBase } from "../ui/Card";
 import { Button } from "../ui/Button";
 import { db, type Exercise } from "../../lib/db";
-import { triggerBackgroundSync } from "../../lib/backgroundSync";
 
 interface LogSetFormProps {
   workoutInternalId: number | null;
@@ -22,8 +21,6 @@ export function LogSetForm({ workoutInternalId, exercises }: LogSetFormProps) {
   async function handleLogSet() {
     if (workoutInternalId == null || !selectedExercise || !selectedExercise.id)
       return;
-
-    await triggerBackgroundSync();
 
     await db.workoutSets.add({
       internalId: undefined as unknown as number,

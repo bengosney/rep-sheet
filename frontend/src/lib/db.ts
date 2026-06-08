@@ -1,4 +1,5 @@
 import type { components } from "./api/v1";
+import { triggerBackgroundSync } from "./backgroundSync";
 import { Dexie, type EntityTable } from "dexie";
 
 interface BaseSyncSchema {
@@ -53,3 +54,7 @@ db.version(1).stores({
 });
 
 export const useDB = (): DB => db;
+
+db.workoutSets.hook("creating", () => {
+  triggerBackgroundSync();
+});
