@@ -1,2 +1,2 @@
-backend: cd backend && python manage.py runserver
-frontend: cd frontend && npm run dev
+web: gunicorn rep_sheet.wsgi --workers 2
+release: python manage.py migrate

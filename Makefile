@@ -1,20 +1,17 @@
-.PHONY: help clean install init dev preview
+.PHONY: help clean install init dev
 .DEFAULT_GOAL := install
-.PRECIOUS: backend/requirements.%.txt
+.PRECIOUS: requirements.%.txt
 
-BACKEND_DIR:=backend
-FRONTEND_DIR:=frontend
 ARTIFACTS_DIR:=artifacts
 
-REQS=$(shell python -c "import tomllib; print(' '.join(f'$(BACKEND_DIR)/requirements.{k}.txt' for k in tomllib.load(open('$(BACKEND_DIR)/pyproject.toml', 'rb')).get('project', {}).get('optional-dependencies', {}).keys()))")
+REQS=$(shell python -c "import tomllib; print(' '.join(f'requirements.{k}.txt' for k in tomllib.load(open('pyproject.toml', 'rb')).get('project', {}).get('optional-dependencies', {}).keys()))")
 
 SYSTEM_PYTHON_VERSION:=$(shell ls /usr/bin/python* | grep -Eo '[0-9]+\.[0-9]+' | sort -V | tail -n 1)
 UV_PATH:=~/.cargo/bin/uv
-VENV_PATH:=$(BACKEND_DIR)/.venv
+VENV_PATH:=.venv
 PIP_PATH:=$(VENV_PATH)/bin/pip
 WHEEL_PATH:=$(VENV_PATH)/bin/wheel
 PRE_COMMIT_PATH:=~/.cargo/bin/prek
-NODE_MODULES:=$(FRONTEND_DIR)/node_modules
 PIP_INSTALLED:=$(VENV_PATH)/.pip-installed
 
 help: ## Display this help
@@ -31,20 +28,20 @@ help: ## Display this help
 	$(PRE_COMMIT_PATH) autoupdate
 	@touch $@
 
-$(BACKEND_DIR) $(ARTIFACTS_DIR) $(FRONTEND_DIR):
+$(ARTIFACTS_DIR):
 	@mkdir -p $@
 	@touch $@
 
-$(BACKEND_DIR)/pyproject.toml: | $(BACKEND_DIR) $(UV_PATH)
+pyproject.toml: | $(UV_PATH)
 	curl -sS https://gist.githubusercontent.com/bengosney/f703f25921628136f78449c32d37fcb5/raw/pyproject.toml > $@
 	@touch $@
 
-$(BACKEND_DIR)/requirements.%.txt: $(BACKEND_DIR)/pyproject.toml | $(BACKEND_DIR) $(UV_PATH)
+requirements.%.txt: pyproject.toml | $(UV_PATH)
 	@echo "Building $@"
 	$(UV_PATH) pip compile --generate-hashes -q --extra $* -o $@ $<
 	@touch $@
 
-$(BACKEND_DIR)/requirements.txt: $(BACKEND_DIR)/pyproject.toml | $(BACKEND_DIR) $(UV_PATH)
+requirements.txt: pyproject.toml | $(UV_PATH)
 	@echo "Building $@"
 	$(UV_PATH) pip compile --generate-hashes -q -o $@ $<
 	@touch $@
@@ -75,37 +72,25 @@ $(UV_PATH):
 $(PRE_COMMIT_PATH): $(UV_PATH) $(VENV_PATH)
 	@echo "Error: prek is not installed. Install it `uv tool install prek`" && false
 
-$(NODE_MODULES): $(FRONTEND_DIR)/package.json | $(FRONTEND_DIR)
-	cd $(FRONTEND_DIR) && npm install --legacy-peer-deps
-	@touch $@
-
-init: .envrc $(UV_PATH) $(BACKEND_DIR)/requirements.txt $(BACKEND_DIR)/requirements.dev.txt .git/hooks/pre-commit $(NODE_MODULES) ## Initalise a enviroment
+init: .envrc $(UV_PATH) requirements.txt requirements.dev.txt .git/hooks/pre-commit ## Initalise a enviroment
 
 clean: ## Remove all build files
-	find $(BACKEND_DIR) -name '*.pyc' -delete
-	find $(BACKEND_DIR) -type d -name '__pycache__' -delete
-	rm -rf $(BACKEND_DIR)/.pytest_cache
-	rm -f $(BACKEND_DIR)/.testmondata
-	rm -rf $(FRONTEND_DIR)/dist
+	find . -name '*.pyc' -delete
+	find . -type d -name '__pycache__' -delete
+	rm -rf .pytest_cache
+	rm -f .testmondata
 	rm -rf $(ARTIFACTS_DIR)/*
 
-$(PIP_INSTALLED): $(BACKEND_DIR)/requirements.txt $(REQS) | $(VENV_PATH)
+$(PIP_INSTALLED): requirements.txt $(REQS) | $(VENV_PATH)
 	$(UV_PATH) pip sync --python $(VENV_PATH)/bin/python $^
 	@touch $@
 
-install: $(PIP_INSTALLED) $(NODE_MODULES) ## Install all requirements (default)
+install: $(PIP_INSTALLED) ## Install all requirements (default)
 
-dev: install ## Run backend and frontend dev servers
-	honcho start
-
-preview: install ## Build frontend and run backend + preview server
-	cd $(FRONTEND_DIR) && npm run build
-	honcho start -f Procfile.preview
+dev: install ## Run dev server
+	honcho start -f Procfile.dev
 
 $(ARTIFACTS_DIR)/schema.yaml: | $(ARTIFACTS_DIR)
-	python $(BACKEND_DIR)/manage.py dmr_export_schema --format yaml -v 3 workouts.urls:schema > $@
+	python manage.py dmr_export_schema --format yaml -v 3 workouts.urls:schema > $@
 
-$(FRONTEND_DIR)/src/lib/api/v1.d.ts: $(ARTIFACTS_DIR)/schema.yaml | $(FRONTEND_DIR)
-	cd $(FRONTEND_DIR) && npx openapi-typescript ../$< -o ../$@
-
-schema: $(FRONTEND_DIR)/src/lib/api/v1.d.ts ## Build the schema
+schema: $(ARTIFACTS_DIR)/schema.yaml ## Build the schema
